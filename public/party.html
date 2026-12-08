@@ -94,7 +94,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <section class="band hook"><div class="col">
 <p class="big">For one hour, your time belongs to you.</p>
 <p>You've built something meaningful. Imagine having more time to grow, do the work you love and enjoy the people and passions that matter to you, without compromising your ambitions.</p>
-<p>This hour is a space to see what that could look like for you, together with other ambitious leaders.</p>
+<p>This hour is a space to explore what that could look like for you. Together with fellow leaders, we'll look at the choices we often don't realise we have with our time.</p>
 </div></section>
 
 <style>
@@ -169,11 +169,9 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <div id="fields">
 <label>First name<input type="text" name="name" required autocomplete="given-name"></label>
 <label>Email<input type="email" name="email" required autocomplete="email"></label>
-<label>Country (optional)<input type="text" name="country" autocomplete="country-name"></label>
 <label>What best describes your role? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
 <div class="radios" style="flex-direction:column;gap:6px"><label><input type="radio" name="role" value="Founder or business owner"> Founder or business owner</label><label><input type="radio" name="role" value="Senior leader or executive"> Senior leader or executive</label><label><input type="radio" name="role" value="Manager or team leader"> Manager or team leader</label><label><input type="radio" name="role" value="Other"> Other</label></div>
 <label>What would you love to make more room for in 2027? <span style="font-weight:400;color:var(--muted)">(optional, it helps me shape the hour)</span><textarea name="room"></textarea></label>
-<label>Would you like to bring anyone? Just let me know <span style="font-weight:400;color:var(--muted)">(optional)</span><input type="text" name="bring"></label>
 <label class="consent"><input type="checkbox" name="consent" value="1"> I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time.</label>
 <p class="priv">Your details are used to send you the invitation and to shape the session around your answers. If you tick the box, you'll also receive my emails. You can unsubscribe, or ask me to delete your details, at any time: eji@ejiezestenlund.com</p>
 <button class="btn" type="submit">Count me in</button>
@@ -193,7 +191,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <details><summary>What time is it where I am?</summary><p>9:00 Los Angeles · 12:00 New York · 17:00 London · 18:00 Stockholm · 21:00 Dubai.</p></details>
 <details><summary>When do I get the link?</summary><p>By email, right after you sign up. If you can't find it, check your spam folder.</p></details>
 <details><summary>Do I need to prepare anything?</summary><p>No. If you like, tell me in the form what you'd love to make more room for. I'll weave the themes I hear into the hour.</p></details>
-<details><summary>Can I bring a friend?</summary><p>Yes, please do. Just let me know in the form, or share this page with them.</p></details>
+<details><summary>Can I bring a friend?</summary><p>Yes, please do. Share this page with them, or use &ldquo;Bring a friend&rdquo; after you sign up.</p></details>
 </div></section>
 
 <style>
@@ -229,7 +227,7 @@ new IntersectionObserver(e=>{formIn=e[0].isIntersecting;upd();},{threshold:.15})
    to the MailerLite field name in the embed code; ML.consent is the name and value of the marketing-permission checkbox. */
 const ML={
   action:'https://assets.mailerlite.com/jsonp/2853130/forms/206292863874500215/subscribe',
-  fields:{name:'fields[name]',email:'fields[email]',country:'fields[country]',role:'fields[role]',room:'fields[room]',bring:'fields[bringing_a_guest]'},
+  fields:{name:'fields[name]',email:'fields[email]',role:'fields[role]',room:'fields[room]'},
   consent:{name:'gdpr[]',value:"I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time."}
 };
 const form=el('form'),done=el('done'),btn=form.querySelector('button');
