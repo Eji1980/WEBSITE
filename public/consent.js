@@ -20,12 +20,14 @@
   function start() {
     if (started || !cfg.id) return;
     started = true;
-    window.fbq('consent', 'grant');
     window.fbq('init', cfg.id);
     (cfg.events || []).forEach(function (ev) { window.fbq('track', ev); });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    // Meta's script holds every queued command after 'revoke' until 'grant' is called on the loaded script,
+    // so grant only once it has loaded (a queued grant stays stuck behind the revoke).
+    s.onload = function () { window.fbq('consent', 'grant'); };
     document.head.appendChild(s);
   }
 
