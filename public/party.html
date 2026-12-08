@@ -37,7 +37,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .top b{color:var(--peach);letter-spacing:.06em}
 .cd{display:flex;gap:10px;font-variant-numeric:tabular-nums}.cd span{display:grid;text-align:center;line-height:1.1}.cd i{font-style:normal;font-size:10px;color:#9aa1bf;text-transform:uppercase}
 </style>
-<div class="top"><span><b>FREE · THURSDAY 17 DECEMBER</b> · 12:00 New York · 17:00 London · 18:00 Stockholm</span>
+<div class="top"><span><b>FREE · THURSDAY 17 DECEMBER</b><span class="sep"> · </span>12:00 New York · 17:00 London · 18:00 Stockholm</span>
 <div class="cd" id="cd" aria-label="Time until it starts"><span><b id="d">--</b><i>days</i></span><span><b id="h">--</b><i>hrs</i></span><span><b id="m">--</b><i>min</i></span><span><b id="s">--</b><i>sec</i></span></div></div>
 
 <style>
@@ -57,6 +57,21 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .under{padding:26px 0 0}
 .note{font-size:14px;color:#b8bfd8;margin-top:10px}
 .tag{position:absolute;top:10px;right:12px;font-size:11px;color:#b8bfd8}
+/* Phones: compact date bar with a bolder countdown, tighter hero so the photo and button sit higher */
+@media (max-width:600px){
+.top{flex-direction:column;gap:6px;padding:8px 12px 10px;font-size:12px;line-height:1.45;text-align:center}
+.top b{letter-spacing:.04em}
+.top>span>b{display:block}.top .sep{display:none}
+.cd{order:-1;gap:22px}.cd b{font-size:24px;line-height:1.1}.cd i{font-size:9px;letter-spacing:.08em}
+.hero{padding-top:26px}
+.eyebrow{font-size:11px}
+.hero h1{font-size:46px;margin:8px 0 12px}
+.hero h1 .sub{font-size:25px;margin-top:6px}
+.payoff{font-size:16px;line-height:1.55;margin-bottom:20px}
+.video{border-radius:12px}
+.under{padding-top:20px}
+.note{margin-top:8px}
+}
 </style>
 <section class="hero" id="hero">
 <div class="bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
