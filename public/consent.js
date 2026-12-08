@@ -55,7 +55,7 @@
     b.setAttribute('role', 'region');
     b.setAttribute('aria-label', 'Cookies');
     b.innerHTML =
-      '<p>I use cookies from Meta to see which of my ads bring people here. Is that OK? <a href="/privacy">Privacy</a></p>' +
+      '<p>I use cookies from Meta to see which of my ads bring people here, and to show them to people who\'d find them useful. Is that OK? <a href="/privacy">Privacy</a></p>' +
       '<div class="cb"><button type="button" class="yes">Accept</button><button type="button" class="no">No thanks</button></div>';
     document.body.appendChild(b);
     var root = document.documentElement;
