@@ -6,8 +6,9 @@ the pages will be reworked once the premium offer is finished).
 | Address | Shows | File |
 | --- | --- | --- |
 | ejiezestenlund.com | **Coming soon page for now** (`public/coming-soon.html`); the homepage stays in `public/home.html`. You can preview it at ejiezestenlund.com/?preview. To launch, set `COMING_SOON = false` in `worker.js`. | `public/coming-soon.html` / `public/home.html` |
-| ejiezestenlund.com/party | Sign-up page for "Own Your Time: a virtual get-together" (Thu 17 Dec 2026). The form sends to MailerLite (group "Party - 17 Dec"), then goes to /party/thanks. Meta pixel: PageView. | `public/party.html` |
-| ejiezestenlund.com/party/thanks | Thank-you page ("You're in!") with calendar links. Meta pixel: PageView and **Lead** (Lead fires only here). | `public/party-thanks.html` (+ `public/own-your-time.ics`) |
+| ejiezestenlund.com/party | Sign-up page for "Own Your Time: a virtual get-together" (Thu 17 Dec 2026). The form sends to MailerLite (group "Party - 17 Dec"), then goes to /party/thanks. Meta pixel: PageView, only after cookie consent (`public/consent.js`). | `public/party.html` |
+| ejiezestenlund.com/party/thanks | Thank-you page ("You're in!") with calendar links. Meta pixel: PageView and **Lead** (Lead fires only here), only after cookie consent. | `public/party-thanks.html` (+ `public/own-your-time.ics`) |
+| ejiezestenlund.com/privacy | Privacy policy (linked from the cookie banner, the party form and the party footers). No pixel. | `public/privacy.html` |
 | theownershipreset.com and theownershipreset.com/leaders | Leaders page (The Ownership Reset sales page) | `public/leaders.html` |
 | theownershipreset.com/owners | Owners page: **paused**, kept and reachable by direct link only, not linked from any other page | `public/owners.html` |
 

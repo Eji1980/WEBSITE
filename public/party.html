@@ -8,9 +8,9 @@
 <meta property="og:title" content="Own Your Time: a virtual get-together">
 <meta property="og:description" content="A free online hour for leaders, founders and business owners. Thursday 17 December.">
 <meta property="og:image" content="https://ejiezestenlund.com/eji-hero-bg.jpg">
-<!-- Meta Pixel (Eji Eze Stenlund Pixel) -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1504644604933844');fbq('track','PageView');</script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1504644604933844&ev=PageView&noscript=1"/></noscript>
+<!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView, only after the visitor accepts cookies (see /consent.js) -->
+<script>window.EJI_PIXEL={id:'1504644604933844',events:['PageView']};</script>
+<script src="/consent.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;500;600&family=Allura&display=swap" rel="stylesheet">
 <style>
@@ -161,7 +161,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .radios{display:flex;gap:18px;margin-top:6px;font-weight:400}.radios label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}
 .consent{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px!important}
 .consent input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--clay);cursor:pointer}
-.priv{font-size:13px;color:var(--muted);margin:14px 0 18px}
+.priv{font-size:13px;color:var(--muted);margin:14px 0 18px}.priv a{color:var(--deep)}
 .form .btn{width:100%}
 .done{display:none;text-align:center;padding:20px 0}.done h3{font-size:30px;color:var(--deep)}
 </style>
@@ -177,7 +177,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <div class="radios" style="flex-direction:column;gap:6px"><label><input type="radio" name="role" value="Founder or business owner"> Founder or business owner</label><label><input type="radio" name="role" value="Senior leader or executive"> Senior leader or executive</label><label><input type="radio" name="role" value="Manager or team leader"> Manager or team leader</label><label><input type="radio" name="role" value="Other"> Other</label></div>
 <label>What would you love to make more room for in 2027? <span style="font-weight:400;color:var(--muted)">(optional, it helps me shape the hour)</span><textarea name="room"></textarea></label>
 <label class="consent"><input type="checkbox" name="consent" value="1"> I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time.</label>
-<p class="priv">Your details are used to send you the invitation and to shape the session around your answers. If you tick the box, you'll also receive my emails. You can unsubscribe, or ask me to delete your details, at any time: eji@ejiezestenlund.com</p>
+<p class="priv">Your details are used to send you the invitation and to shape the session around your answers. If you tick the box, you'll also receive my emails. You can unsubscribe, or ask me to delete your details, at any time: eji@ejiezestenlund.com<br>Read more in my <a href="/privacy">privacy policy</a>.</p>
 <button class="btn" type="submit">Count me in</button>
 </div>
 <div class="done" id="done"><p>Something went wrong. Please try again, or email eji@ejiezestenlund.com</p></div>
@@ -201,13 +201,15 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <style>
 .close{background:var(--navy);color:#fff;text-align:center;padding:clamp(48px,6vw,80px) 20px 140px}
 .close h2{color:#fff}
+.foot{margin:18px 0 0;font-size:13px}.foot a{color:#b8bfd8}
 .contact{margin:44px auto 0;font-size:15px;color:#b8bfd8;line-height:1.7}.contact a{color:var(--peach)}
 </style>
 <section class="close"><h2>Imagine what's possible when your time feels like your own.</h2><a class="btn" href="#join">Count me in</a>
-<p class="contact">Questions, or curious about working with me 1:1?<br>Write to me at <a href="mailto:eji@ejiezestenlund.com">eji@ejiezestenlund.com</a></p></section>
+<p class="contact">Questions, or curious about working with me 1:1?<br>Write to me at <a href="mailto:eji@ejiezestenlund.com">eji@ejiezestenlund.com</a></p>
+<p class="foot"><a href="/privacy">Privacy</a></p></section>
 
 <style>
-.sticky{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(14,25,64,.97);color:#fff;display:flex;justify-content:center;align-items:center;gap:22px;padding:12px 16px;transform:translateY(110%);transition:transform .3s}
+.sticky{position:fixed;left:0;right:0;bottom:var(--cookie-h,0px);z-index:10;background:rgba(14,25,64,.97);color:#fff;display:flex;justify-content:center;align-items:center;gap:22px;padding:12px 16px;transform:translateY(110%);transition:transform .3s}
 .sticky.on{transform:none}
 .sticky span{font-size:15px}
 @media(max-width:600px){.sticky span{display:none}.sticky .btn{width:100%;text-align:center}}

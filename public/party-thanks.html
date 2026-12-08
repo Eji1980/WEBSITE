@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>You're in! | Own Your Time</title>
 <meta name="robots" content="noindex">
-<!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView + Lead. Lead fires ONLY here, script only (no img fallback for Lead: it double counted on 7 Dec). -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1504644604933844');fbq('track','PageView');</script>
-<script>if(window.fbq){fbq('track','Lead');}</script>
+<!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView + Lead, only after the visitor accepts cookies (see /consent.js).
+     Lead fires ONLY here, script only (no img fallback: it double counted on 7 Dec). -->
+<script>window.EJI_PIXEL={id:'1504644604933844',events:['PageView','Lead']};</script>
+<script src="/consent.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;500;600&family=Allura&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0e1940;--deep:#16245a;--ink:#18213b;--muted:#4a5068;--paper:#f7f4ef;--surface:#fffdfa;--line:#e4e0da;--peach:#f3c9a8;--clay:#9c4a2a;--warm:#a9532f}
@@ -51,6 +52,7 @@ h2{font-size:28px;color:var(--deep);margin-bottom:8px}
 </div>
 <p class="sig">Eji</p>
 <p class="small">Questions? Write to me at eji@ejiezestenlund.com</p>
+<p class="small"><a href="/privacy" style="color:inherit">Privacy</a></p>
 </div>
 <script>
 document.getElementById('share').addEventListener('click',e=>{e.preventDefault();const u='https://ejiezestenlund.com/party';(navigator.share?navigator.share({url:u,title:'Own Your Time: a virtual get-together'}):navigator.clipboard.writeText(u).then(()=>{e.target.textContent='Link copied'})).catch(()=>{});});

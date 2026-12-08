@@ -3,6 +3,7 @@
 // - ejiezestenlund.com/party           -> party sign-up page, "Own Your Time" 17 Dec (public/party.html)
 // - ejiezestenlund.com/party/thanks    -> party thank-you page, fires the Meta Lead (public/party-thanks.html)
 // - ejiezestenlund.com/own-your-time.ics -> calendar file for the party (public/own-your-time.ics)
+// - ejiezestenlund.com/privacy         -> privacy policy (public/privacy.html)
 //   any other page on ejiezestenlund.com -> redirect (301) to the same path on theownershipreset.com
 //   (images and other files are served directly so the homepage can use them)
 // - theownershipreset.com/             -> leaders page (public/leaders.html)
@@ -50,6 +51,7 @@ export default {
       if (path === "/party" || path === "/party/") return serve(request, env, "/party");
       if (path === "/party/thanks" || path === "/party/thanks/") return serve(request, env, "/party-thanks");
       if (path === "/own-your-time.ics") return env.ASSETS.fetch(request);
+      if (path === "/privacy" || path === "/privacy/") return serve(request, env, "/privacy");
       if (FILE.test(path)) return env.ASSETS.fetch(request);
       return redirect(url, MAIN_HOST);
     }
