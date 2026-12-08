@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Eji Eze Stenlund//Own Your Time//EN
+BEGIN:VEVENT
+UID:own-your-time-20261217@ejiezestenlund.com
+DTSTAMP:20261208T110000Z
+DTSTART:20261217T170000Z
+DTEND:20261217T180000Z
+SUMMARY:Own Your Time: a virtual get-together
+DESCRIPTION:A free online hour with Eji Eze Stenlund. Your link to join arrives by email.
+END:VEVENT
+END:VCALENDAR

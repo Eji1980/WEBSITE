@@ -1,5 +1,8 @@
 // Two domains, one site (preliminary set-up, 26 Oct 2026):
 // - ejiezestenlund.com/                -> personal coaching homepage (public/home.html)
+// - ejiezestenlund.com/party           -> party sign-up page, "Own Your Time" 17 Dec (public/party.html)
+// - ejiezestenlund.com/party/thanks    -> party thank-you page, fires the Meta Lead (public/party-thanks.html)
+// - ejiezestenlund.com/own-your-time.ics -> calendar file for the party (public/own-your-time.ics)
 //   any other page on ejiezestenlund.com -> redirect (301) to the same path on theownershipreset.com
 //   (images and other files are served directly so the homepage can use them)
 // - theownershipreset.com/             -> leaders page (public/leaders.html)
@@ -44,6 +47,9 @@ export default {
         if (COMING_SOON && !url.searchParams.has("preview")) return serve(request, env, "/coming-soon");
         return serve(request, env, "/home");
       }
+      if (path === "/party" || path === "/party/") return serve(request, env, "/party");
+      if (path === "/party/thanks" || path === "/party/thanks/") return serve(request, env, "/party-thanks");
+      if (path === "/own-your-time.ics") return env.ASSETS.fetch(request);
       if (FILE.test(path)) return env.ASSETS.fetch(request);
       return redirect(url, MAIN_HOST);
     }
