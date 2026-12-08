@@ -212,9 +212,9 @@ new IntersectionObserver(e=>{formIn=e[0].isIntersecting;upd();},{threshold:.15})
    (https://assets.mailerlite.com/jsonp/<account>/forms/<form>/subscribe); ML.fields maps each field on this page
    to the MailerLite field name in the embed code; ML.consent is the name and value of the marketing-permission checkbox. */
 const ML={
-  action:'',
-  fields:{name:'fields[name]',email:'fields[email]',country:'fields[country]',role:'fields[role]',room:'fields[room]',bring:'fields[bring]'},
-  consent:{name:'gdpr[]',value:''}
+  action:'https://assets.mailerlite.com/jsonp/2853130/forms/206292863874500215/subscribe',
+  fields:{name:'fields[name]',email:'fields[email]',country:'fields[country]',role:'fields[role]',room:'fields[room]',bring:'fields[bringing_a_guest]'},
+  consent:{name:'gdpr[]',value:"I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time."}
 };
 const form=el('form'),done=el('done'),btn=form.querySelector('button');
 form.addEventListener('submit',async ev=>{
