@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Eji Eze Stenlund//Own Your 2027//EN
+BEGIN:VEVENT
+UID:own-your-2027-20261221@ejiezestenlund.com
+DTSTAMP:20261210T120000Z
+DTSTART:20261221T170000Z
+DTEND:20261221T183000Z
+SUMMARY:Own Your 2027 with Eji
+DESCRIPTION:A 90-minute live online workshop with Eji Eze Stenlund. Your link to join arrives by email.
+END:VEVENT
+END:VCALENDAR

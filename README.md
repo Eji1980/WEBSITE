@@ -8,6 +8,9 @@ the pages will be reworked once the premium offer is finished).
 | ejiezestenlund.com | **Coming soon page for now** (`public/coming-soon.html`); the homepage stays in `public/home.html`. You can preview it at ejiezestenlund.com/?preview. To launch, set `COMING_SOON = false` in `worker.js`. | `public/coming-soon.html` / `public/home.html` |
 | ejiezestenlund.com/party | Sign-up page for "Own Your Time: a virtual get-together" (Thu 17 Dec 2026). The form sends to MailerLite (group "Party - 17 Dec"), then goes to /party/thanks. Meta pixel: PageView, only after cookie consent (`public/consent.js`). | `public/party.html` |
 | ejiezestenlund.com/party/thanks | Thank-you page ("You're in!") with calendar links. Meta pixel: PageView and **Lead** (Lead fires only here), only after cookie consent. | `public/party-thanks.html` (+ `public/own-your-time.ics`) |
+| ejiezestenlund.com/own-your-2027 | Paid workshop page "Own Your 2027" (Mon 21 Dec 2026, $47). Every "Save my seat" scrolls to the ticket box; the button in the ticket box goes to the Stripe payment link. Meta pixel: PageView, only after cookie consent. Video `own-your-2027-video.mp4`, cover `own-your-2027-poster.jpg`, portrait `eji-portrait-2027.jpg`. | `public/own-your-2027.html` |
+| ejiezestenlund.com/own-your-2027/thanks | Thank-you page after payment (Stripe redirects here). Meta pixel: PageView and **Purchase** ($47 USD, once per visit), only after cookie consent. | `public/own-your-2027-thanks.html` (+ `public/own-your-2027.ics`) |
+| ejiezestenlund.com/api/stripe-webhook | Stripe webhook (`checkout.session.completed`): adds each Own Your 2027 buyer to the MailerLite group "Own Your 2027 - buyers" with the fields `oy27_replay` and `oy27_updates` (yes/no). See "Stripe → MailerLite" below. | `worker.js` |
 | ejiezestenlund.com/privacy | Privacy policy (linked from the cookie banner, the party form and the party footers). No pixel. | `public/privacy.html` |
 | theownershipreset.com and theownershipreset.com/leaders | Leaders page (The Ownership Reset sales page) | `public/leaders.html` |
 | theownershipreset.com/owners | Owners page: **paused**, kept and reachable by direct link only, not linked from any other page | `public/owners.html` |
@@ -34,3 +37,15 @@ In the Cloudflare dashboard: **Workers & Pages → Create → Import a repositor
 leave the build command empty, and use `npx wrangler deploy` as the deploy command.
 Each change pushed to the main branch then goes live on its own.
 
+
+## Stripe → MailerLite (Own Your 2027, 10 Dec 2026)
+After a paid checkout on the Own Your 2027 payment link (`plink_1UlBS7DXVqmk2QgC7GuZk0SX`), Stripe calls
+`/api/stripe-webhook`. The worker checks Stripe's signature, reads the line items from Stripe and adds the buyer to the
+MailerLite group "Own Your 2027 - buyers" (created if missing): `oy27_replay` = yes if they bought the replay and workbook
+(`price_1UlBJ1DXVqmk2QgCfZuPJ98n`), `oy27_updates` = yes only if they chose "Yes, please email me" at checkout.
+Send marketing emails only to buyers with `oy27_updates` = yes.
+- Secrets (Cloudflare → Workers & Pages → walkwitheji → Settings → Variables and secrets, type "Secret"):
+  `STRIPE_WEBHOOK_SECRET` (whsec_…), `STRIPE_API_KEY` (restricted key, Checkout Sessions: Read), `MAILERLITE_API_KEY`.
+- To test with Stripe's test mode: add a plain variable `OY27_PAYMENT_LINK` with the test payment link's id (plink_…),
+  and use the test-mode signing secret and key; remove it and switch back to the live ones afterwards.
+- MailerLite automation (welcome email with the Zoom link on joining the group, reminders the day before and one hour before) is set up in MailerLite.

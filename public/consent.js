@@ -21,7 +21,15 @@
     if (started || !cfg.id) return;
     started = true;
     window.fbq('init', cfg.id);
-    (cfg.events || []).forEach(function (ev) { window.fbq('track', ev); });
+    // An event is a name ('PageView') or {name, params, once}: params go with it (e.g. Purchase value),
+    // once is a key that makes it fire only once per visit (remembered in sessionStorage).
+    (cfg.events || []).forEach(function (ev) {
+      if (typeof ev === 'string') { window.fbq('track', ev); return; }
+      if (ev.once) {
+        try { if (sessionStorage.getItem(ev.once)) return; sessionStorage.setItem(ev.once, '1'); } catch (e) {}
+      }
+      if (ev.params) window.fbq('track', ev.name, ev.params); else window.fbq('track', ev.name);
+    });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://connect.facebook.net/en_US/fbevents.js';

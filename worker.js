@@ -4,6 +4,10 @@
 // - ejiezestenlund.com/party/thanks    -> party thank-you page, fires the Meta Lead (public/party-thanks.html)
 // - ejiezestenlund.com/own-your-time.ics -> calendar file for the party (public/own-your-time.ics)
 // - ejiezestenlund.com/privacy         -> privacy policy (public/privacy.html)
+// - ejiezestenlund.com/own-your-2027   -> paid workshop page, Mon 21 Dec, Stripe payment link (public/own-your-2027.html)
+// - ejiezestenlund.com/own-your-2027/thanks -> thank-you page after payment, fires the Meta Purchase (public/own-your-2027-thanks.html)
+// - ejiezestenlund.com/own-your-2027.ics -> calendar file for the workshop (public/own-your-2027.ics)
+// - POST /api/stripe-webhook           -> Stripe "checkout.session.completed": adds Own Your 2027 buyers to MailerLite (see below)
 //   any other page on ejiezestenlund.com -> redirect (301) to the same path on theownershipreset.com
 //   (images and other files are served directly so the homepage can use them)
 // - theownershipreset.com/             -> leaders page (public/leaders.html)
@@ -18,7 +22,7 @@
 const COMING_SOON = true;
 const MAIN_HOST = "theownershipreset.com";
 const HOME_HOST = "ejiezestenlund.com";
-const FILE = /\.(jpe?g|png|webp|gif|svg|ico|css|js|txt|xml|woff2?)$/i;
+const FILE = /\.(jpe?g|png|webp|gif|svg|ico|css|js|txt|xml|woff2?|mp4)$/i;
 
 function redirect(url, host, path) {
   const to = new URL(url.toString());
@@ -34,11 +38,143 @@ function serve(request, env, path) {
   return env.ASSETS.fetch(new Request(url.toString(), request));
 }
 
+// ---------------------------------------------------------------------------------------------
+// STRIPE -> MAILERLITE (Own Your 2027 buyers), added 10 Dec 2026
+// Stripe sends "checkout.session.completed" to /api/stripe-webhook. We check Stripe's signature, keep only
+// paid sessions from the Own Your 2027 payment link, read the line items from Stripe (to see whether the
+// replay + workbook add-on was bought), then add the buyer to the MailerLite group "Own Your 2027 - buyers"
+// with the fields oy27_replay (yes/no) and oy27_updates (yes/no, from the checkout dropdown
+// "Email me about future events and offers?"). The group and fields are created if they don't exist.
+// Secrets (Cloudflare -> Worker -> Settings -> Variables and secrets), never in this file:
+//   STRIPE_WEBHOOK_SECRET  the endpoint's signing secret (whsec_...)
+//   STRIPE_API_KEY         a Stripe restricted key with Read access to Checkout Sessions (rk_live_...)
+//   MAILERLITE_API_KEY     a MailerLite API token
+// Optional plain variable OY27_PAYMENT_LINK: another payment link id to accept (e.g. the test-mode one).
+const OY27 = {
+  paymentLink: "plink_1UlBS7DXVqmk2QgC7GuZk0SX",
+  replayPrice: "price_1UlBJ1DXVqmk2QgCfZuPJ98n",
+  group: "Own Your 2027 - buyers",
+};
+const ML_API = "https://connect.mailerlite.com/api";
+
+async function stripeWebhook(request, env) {
+  const body = await request.text();
+  if (!env.STRIPE_WEBHOOK_SECRET) return new Response("Webhook secret missing", { status: 500 });
+  const ok = await verifyStripe(body, request.headers.get("Stripe-Signature") || "", env.STRIPE_WEBHOOK_SECRET);
+  if (!ok) return new Response("Bad signature", { status: 400 });
+
+  let event;
+  try { event = JSON.parse(body); } catch (e) { return new Response("Bad JSON", { status: 400 }); }
+  if (event.type !== "checkout.session.completed") return json({ ignored: "event type" });
+  const session = event.data && event.data.object;
+  const links = [OY27.paymentLink, env.OY27_PAYMENT_LINK].filter(Boolean);
+  if (!session || !links.includes(session.payment_link)) return json({ ignored: "other payment link" });
+  if (session.payment_status !== "paid") return json({ ignored: "not paid" });
+
+  try {
+    const buyer = await oy27Buyer(session, env);
+    await mailerliteAdd(buyer, env);
+    return json({ ok: true, replay: buyer.replay, updates: buyer.updates });
+  } catch (err) {
+    // A 500 makes Stripe retry later (for up to three days).
+    console.log("stripe-webhook error", session.id, String(err));
+    return new Response("Error: " + String(err), { status: 500 });
+  }
+}
+
+async function oy27Buyer(session, env) {
+  const d = session.customer_details || {};
+  const email = d.email || session.customer_email;
+  if (!email) throw new Error("no email on session");
+  const parts = (d.name || "").trim().split(/\s+/).filter(Boolean);
+
+  // Line items are not in the webhook: ask Stripe for them.
+  if (!env.STRIPE_API_KEY) throw new Error("STRIPE_API_KEY missing");
+  const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(session.id) + "?expand[]=line_items", {
+    headers: { Authorization: "Bearer " + env.STRIPE_API_KEY },
+  });
+  if (!r.ok) throw new Error("Stripe API " + r.status + " " + (await r.text()).slice(0, 200));
+  const full = await r.json();
+  const items = (full.line_items && full.line_items.data) || [];
+  const replay = items.some((li) => li.price && li.price.id === OY27.replayPrice);
+
+  // Optional dropdown: "Yes, please email me" = yes; "No, thanks" or empty = no.
+  let updates = false;
+  for (const f of full.custom_fields || session.custom_fields || []) {
+    if (f.type !== "dropdown" || !f.dropdown || !f.dropdown.value) continue;
+    const label = ((f.label && f.label.custom) || "").toLowerCase();
+    const opt = (f.dropdown.options || []).find((o) => o.value === f.dropdown.value);
+    const chosen = ((opt && opt.label) || f.dropdown.value).toLowerCase();
+    if (label.includes("email me") || label.includes("future events")) updates = chosen.startsWith("yes");
+  }
+  return { email, first: parts[0] || "", last: parts.slice(1).join(" "), replay, updates };
+}
+
+async function ml(env, method, path, data) {
+  const r = await fetch(ML_API + path, {
+    method,
+    headers: { Authorization: "Bearer " + env.MAILERLITE_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
+    body: data ? JSON.stringify(data) : undefined,
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error("MailerLite " + method + " " + path + " " + r.status + " " + text.slice(0, 200));
+  return text ? JSON.parse(text) : {};
+}
+
+async function mailerliteAdd(b, env) {
+  if (!env.MAILERLITE_API_KEY) throw new Error("MAILERLITE_API_KEY missing");
+  // The group: find it by name, or create it.
+  const found = await ml(env, "GET", "/groups?limit=100&filter[name]=" + encodeURIComponent(OY27.group));
+  let group = (found.data || []).find((g) => g.name === OY27.group);
+  if (!group) group = (await ml(env, "POST", "/groups", { name: OY27.group })).data;
+  // The two fields: create them if they don't exist.
+  const fields = (await ml(env, "GET", "/fields?limit=100")).data || [];
+  for (const key of ["oy27_replay", "oy27_updates"]) {
+    if (!fields.some((f) => f.key === key)) await ml(env, "POST", "/fields", { name: key, type: "text" });
+  }
+  // Add or update the subscriber, in the group. (Adding is safe to repeat if Stripe sends the event twice.)
+  const f = { oy27_replay: b.replay ? "yes" : "no", oy27_updates: b.updates ? "yes" : "no" };
+  if (b.first) f.name = b.first;
+  if (b.last) f.last_name = b.last;
+  await ml(env, "POST", "/subscribers", { email: b.email, fields: f, groups: [String(group.id)] });
+}
+
+async function verifyStripe(body, header, secret) {
+  const parts = {};
+  for (const kv of header.split(",")) {
+    const i = kv.indexOf("=");
+    if (i > 0) (parts[kv.slice(0, i).trim()] ||= []).push(kv.slice(i + 1).trim());
+  }
+  const t = parts.t && parts.t[0];
+  if (!t || !parts.v1) return false;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false; // older than 5 minutes: refuse
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(t + "." + body)));
+  const hex = Array.from(mac, (x) => x.toString(16).padStart(2, "0")).join("");
+  return parts.v1.some((v) => safeEqual(v, hex));
+}
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+function json(o) {
+  return new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const host = url.hostname;
     const path = url.pathname;
+
+    if (path === "/api/stripe-webhook") {
+      if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+      return stripeWebhook(request, env);
+    }
 
     if (host === "www." + HOME_HOST) return redirect(url, HOME_HOST);
     if (host === "www." + MAIN_HOST) return redirect(url, MAIN_HOST);
@@ -52,6 +188,9 @@ export default {
       if (path === "/party/thanks" || path === "/party/thanks/") return serve(request, env, "/party-thanks");
       if (path === "/own-your-time.ics") return env.ASSETS.fetch(request);
       if (path === "/privacy" || path === "/privacy/") return serve(request, env, "/privacy");
+      if (path === "/own-your-2027" || path === "/own-your-2027/") return serve(request, env, "/own-your-2027");
+      if (path === "/own-your-2027/thanks" || path === "/own-your-2027/thanks/") return serve(request, env, "/own-your-2027-thanks");
+      if (path === "/own-your-2027.ics") return env.ASSETS.fetch(request);
       if (FILE.test(path)) return env.ASSETS.fetch(request);
       return redirect(url, MAIN_HOST);
     }

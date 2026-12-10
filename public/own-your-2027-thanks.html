@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>You're in! | Own Your Time</title>
+<title>You're in! | Own Your 2027</title>
 <meta name="robots" content="noindex">
-<!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView + Lead, only after the visitor accepts cookies (see /consent.js).
-     Lead fires ONLY here, script only (no img fallback: it double counted on 7 Dec). -->
-<script>window.EJI_PIXEL={id:'1504644604933844',events:['PageView','Lead']};</script>
+<!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView + Purchase ($47 USD), only after the visitor accepts cookies (see /consent.js).
+     Purchase fires ONLY here, once per visit (a reload in the same tab doesn't count it again). -->
+<script>window.EJI_PIXEL={id:'1504644604933844',events:['PageView',{name:'Purchase',params:{value:47,currency:'USD'},once:'oy27-purchase'}]};</script>
 <script src="/consent.js"></script>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <style>
@@ -25,6 +25,7 @@ h1{font-size:clamp(44px,8vw,72px);line-height:1.05}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;margin-bottom:18px}
 h2{font-size:28px;color:var(--deep);margin-bottom:8px}
 .times{font-size:15px;color:var(--muted)}
+.card p{margin:0 0 12px}.card p:last-child{margin-bottom:0}
 .btn{display:inline-block;background:var(--clay);color:#fff;font:600 16px/1 Inter,sans-serif;padding:16px 28px;border-radius:999px;text-decoration:none;margin:6px}
 .btn:hover{background:var(--warm)}.btn.sec{background:transparent;color:var(--deep);border:1.5px solid var(--deep)}
 .sig{font-family:Allura,cursive;font-size:40px;color:var(--clay)}
@@ -35,27 +36,33 @@ h2{font-size:28px;color:var(--deep);margin-bottom:8px}
 <section class="hero"><div class="bg"></div><div class="veil"></div><div class="in">
 <div class="heart">♥</div>
 <h1>You're in!</h1>
-<p class="lead">I'm so glad you're joining me. Your seat for <b>Own Your Time: a virtual get-together</b> is saved.</p>
+<p class="lead">Thank you for saving your seat at <b>Own Your 2027</b>. I'm so glad you're joining.</p>
 </div></section>
 <div class="col">
 <div class="card">
-<h2>Thursday 17 December</h2>
-<p class="times">9:00 Los Angeles · 12:00 New York · 17:00 London · 18:00 Stockholm · 21:00 Dubai</p>
-<p>Your link to join arrives by email. If you can't find it, check your spam folder.</p>
-<a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Own%20Your%20Time%3A%20a%20virtual%20get-together&dates=20261217T170000Z/20261217T180000Z&details=A%20free%20online%20hour%20with%20Eji%20Eze%20Stenlund.%20Your%20link%20to%20join%20arrives%20by%20email." target="_blank" rel="noopener">Add to Google Calendar</a>
-<a class="btn sec" href="/own-your-time.ics">Apple or Outlook calendar</a>
+<h2>Monday 21 December 2026</h2>
+<p class="times">9:00 Los Angeles · 12:00 New York · 17:00 London · 18:00 Stockholm · 21:00 Dubai<br>90 minutes, live online</p>
+<a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Own%20Your%202027%20with%20Eji&dates=20261221T170000Z/20261221T183000Z&details=A%2090-minute%20live%20online%20workshop%20with%20Eji%20Eze%20Stenlund.%20Your%20link%20to%20join%20arrives%20by%20email." target="_blank" rel="noopener">Add to Google Calendar</a>
+<a class="btn sec" href="/own-your-2027.ics">Apple or Outlook calendar</a>
+</div>
+<div class="card">
+<h2>What happens next</h2>
+<p>Your receipt comes from Stripe.</p>
+<p>Your link to join arrives by email within a few minutes. If you can't find it, check your spam folder.</p>
+<p>If you added the replay and workbook, they'll come by email after the workshop.</p>
+<p>Come with your 2027 in mind, and something to write with.</p>
 </div>
 <div class="card">
 <h2>Bring a friend</h2>
-<p>Know a leader who'd love this hour? Share the page with them: <b>ejiezestenlund.com/party</b></p>
+<p>Know a leader who'd love this workshop? Share the page with them: <b>ejiezestenlund.com/own-your-2027</b></p>
 <a class="btn sec" href="#" id="share">Copy the link</a>
 </div>
 <p class="sig">Eji</p>
-<p class="small">Questions? Write to me at eji@ejiezestenlund.com</p>
+<p class="small">Questions? Write to me at <a href="mailto:eji@ejiezestenlund.com" style="color:inherit">eji@ejiezestenlund.com</a></p>
 <p class="small"><a href="/privacy" style="color:inherit">Privacy</a></p>
 </div>
 <script>
-document.getElementById('share').addEventListener('click',e=>{e.preventDefault();const u='https://ejiezestenlund.com/party';(navigator.share?navigator.share({url:u,title:'Own Your Time: a virtual get-together'}):navigator.clipboard.writeText(u).then(()=>{e.target.textContent='Link copied'})).catch(()=>{});});
+document.getElementById('share').addEventListener('click',e=>{e.preventDefault();const u='https://ejiezestenlund.com/own-your-2027';(navigator.share?navigator.share({url:u,title:'Own Your 2027: a live workshop'}):navigator.clipboard.writeText(u).then(()=>{e.target.textContent='Link copied'})).catch(()=>{});});
 </script>
 </body>
 </html>
