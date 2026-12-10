@@ -47,7 +47,7 @@ function serve(request, env, path) {
 // "Email me about future events and offers?"). The group and fields are created if they don't exist.
 // Secrets (Cloudflare -> Worker -> Settings -> Variables and secrets), never in this file:
 //   STRIPE_WEBHOOK_SECRET  the endpoint's signing secret (whsec_...)
-//   STRIPE_API_KEY         a Stripe restricted key with Read access to Checkout Sessions (rk_live_...)
+//   STRIPE_RESTRICTED_KEY  a Stripe restricted key with Read access to Checkout Sessions (rk_live_...)
 //   MAILERLITE_API_KEY     a MailerLite API token
 // Optional plain variable OY27_PAYMENT_LINK: another payment link id to accept (e.g. the test-mode one).
 const OY27 = {
@@ -89,9 +89,9 @@ async function oy27Buyer(session, env) {
   const parts = (d.name || "").trim().split(/\s+/).filter(Boolean);
 
   // Line items are not in the webhook: ask Stripe for them.
-  if (!env.STRIPE_API_KEY) throw new Error("STRIPE_API_KEY missing");
+  if (!env.STRIPE_RESTRICTED_KEY) throw new Error("STRIPE_RESTRICTED_KEY missing");
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(session.id) + "?expand[]=line_items", {
-    headers: { Authorization: "Bearer " + env.STRIPE_API_KEY },
+    headers: { Authorization: "Bearer " + env.STRIPE_RESTRICTED_KEY },
   });
   if (!r.ok) throw new Error("Stripe API " + r.status + " " + (await r.text()).slice(0, 200));
   const full = await r.json();

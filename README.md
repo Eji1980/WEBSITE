@@ -45,7 +45,7 @@ MailerLite group "Own Your 2027 - buyers" (created if missing): `oy27_replay` = 
 (`price_1UlBJ1DXVqmk2QgCfZuPJ98n`), `oy27_updates` = yes only if they chose "Yes, please email me" at checkout.
 Send marketing emails only to buyers with `oy27_updates` = yes.
 - Secrets (Cloudflare → Workers & Pages → walkwitheji → Settings → Variables and secrets, type "Secret"):
-  `STRIPE_WEBHOOK_SECRET` (whsec_…), `STRIPE_API_KEY` (restricted key, Checkout Sessions: Read), `MAILERLITE_API_KEY`.
+  `STRIPE_WEBHOOK_SECRET` (whsec_…), `STRIPE_RESTRICTED_KEY` (restricted key, Checkout Sessions: Read), `MAILERLITE_API_KEY`.
 - To test with Stripe's test mode: add a plain variable `OY27_PAYMENT_LINK` with the test payment link's id (plink_…),
   and use the test-mode signing secret and key; remove it and switch back to the live ones afterwards.
 - MailerLite automation (welcome email with the Zoom link on joining the group, reminders the day before and one hour before) is set up in MailerLite.
