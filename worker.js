@@ -86,7 +86,9 @@ async function oy27Buyer(session, env) {
   const d = session.customer_details || {};
   const email = d.email || session.customer_email;
   if (!email) throw new Error("no email on session");
-  const parts = (d.name || "").trim().split(/\s+/).filter(Boolean);
+  const ci = session.collected_information || {};
+  const fullName = d.name || ci.individual_name || d.individual_name || "";
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
 
   // Line items are not in the webhook: ask Stripe for them.
   if (!env.STRIPE_RESTRICTED_KEY) throw new Error("STRIPE_RESTRICTED_KEY missing");
