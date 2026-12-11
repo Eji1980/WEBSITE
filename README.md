@@ -26,6 +26,16 @@ Every new page follows `PAGE-FORMAT.md` (see also `CLAUDE.md`).
 ## Still to add
 Testimonials, prices and dates: add only real ones, once the offer is finished.
 
+### Later improvement: Purchase pixel on paid pages (sales page template)
+Noted 11 Dec 2026, not done yet. Today the Own Your 2027 thank-you page sends Purchase with a fixed $47, once per
+browser tab, to anyone who opens the page. So it misses add-ons (the $17 replay makes $64) and counts visits without
+an order (new tab, bookmark, shared link). For this and future paid pages:
+1. In Stripe, set the payment link's after-payment address to `.../thanks?session_id={CHECKOUT_SESSION_ID}`.
+2. The worker looks up that session with the existing restricted key and only reports a paid order.
+3. The thank-you page fires Purchase once per order (remembered per session id), with the real amount and currency,
+   and the session id as Meta's eventID so a later server-side event can't count it twice.
+4. Without a valid session id the page still shows, but sends no Purchase.
+
 ## Booking and sign-ups
 - Bookings: the "Book your Discovery Conversation" section embeds Calendly
   (`calendly.com/eji-ezestenlund/30min`). Change the `data-url` in `home.html`, and the Calendly links in `leaders.html`, to use another event.
