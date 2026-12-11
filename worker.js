@@ -32,6 +32,33 @@ function redirect(url, host, path) {
   return Response.redirect(to.toString(), 301);
 }
 
+// Videos: iPhones and iPads ask for a video in pieces ("Range" requests) and may refuse to play it if the
+// server sends the whole file instead. The static file server doesn't answer Range, so we cut the piece here.
+async function serveVideo(request, env) {
+  const res = await env.ASSETS.fetch(request);
+  const range = request.headers.get("Range");
+  const m = range && /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (res.status !== 200 || request.method !== "GET" || !m || (m[1] === "" && m[2] === "")) {
+    const h = new Headers(res.headers);
+    h.set("Accept-Ranges", "bytes");
+    return new Response(res.body, { status: res.status, headers: h });
+  }
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength;
+  let start, end;
+  if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }     // bytes=-500 (the last 500)
+  else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size, "Accept-Ranges": "bytes" } });
+  }
+  const h = new Headers(res.headers);
+  h.set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+  h.set("Content-Length", String(end - start + 1));
+  h.set("Accept-Ranges", "bytes");
+  h.delete("ETag"); // the piece is not the whole file
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: h });
+}
+
 function serve(request, env, path) {
   const url = new URL(request.url);
   url.pathname = path;
@@ -193,6 +220,7 @@ export default {
       if (path === "/own-your-2027" || path === "/own-your-2027/") return serve(request, env, "/own-your-2027");
       if (path === "/own-your-2027/thanks" || path === "/own-your-2027/thanks/") return serve(request, env, "/own-your-2027-thanks");
       if (path === "/own-your-2027.ics") return env.ASSETS.fetch(request);
+      if (/\.mp4$/i.test(path)) return serveVideo(request, env);
       if (FILE.test(path)) return env.ASSETS.fetch(request);
       return redirect(url, MAIN_HOST);
     }
