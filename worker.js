@@ -66,6 +66,65 @@ function serve(request, env, path) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// SOCIAL LINKS: one shared footer for every page on ejiezestenlund.com (added 12 Dec 2026)
+// Every page served below gets the same small row of icons, so new pages get it automatically.
+// Where the row goes:
+//   - right after the page's email line, if the page has one marked class="contact" or data-social-footer
+//   - otherwise at the very bottom of the page, as a quiet navy strip with the email line and the icons
+// To add or change a link: fill in its url below and push. An empty url is simply not shown.
+// Business accounts only: never Eji's private Instagram (ejieze) or anything Osisi. No phone, no address.
+const SOCIAL = [
+  { name: "LinkedIn", url: "" },   // business LinkedIn profile URL (waiting for Eji)
+  { name: "Instagram", url: "https://www.instagram.com/ejiezestenlund" },
+  { name: "Facebook", url: "" },   // Facebook Page URL (waiting for Eji)
+  { name: "YouTube", url: "" },    // comes later
+];
+const SOCIAL_EMAIL = "eji@ejiezestenlund.com";
+const SOCIAL_ICONS = { // simple line icons (Feather, MIT licence), 24x24
+  LinkedIn: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+  Instagram: '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
+  Facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  YouTube: '<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>',
+};
+const SOCIAL_CSS = '<style>' +
+  '.ees-social{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0 0}' +
+  '.ees-social a{display:inline-flex;color:inherit;opacity:.85;transition:opacity .2s}' +
+  '.ees-social a:hover,.ees-social a:focus-visible{opacity:1}' +
+  '.ees-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
+  '.contact .ees-social a{color:#f3c9a8}' +
+  '.ees-foot{background:#0e1940;color:#b8bfd8;text-align:center;font:15px/1.7 Inter,system-ui,sans-serif;padding:28px 20px 32px}' +
+  '.ees-foot p{margin:0}.ees-foot p a{color:#f3c9a8}.ees-foot .ees-social a{color:#f3c9a8}' +
+  '</style>';
+
+function socialRow() {
+  const links = SOCIAL.filter((s) => s.url).map((s) =>
+    '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="Eji Eze Stenlund on ' + s.name + '" title="' + s.name + '">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' + SOCIAL_ICONS[s.name] + '</svg></a>').join("");
+  return links ? '<span class="ees-social">' + links + '</span>' : "";
+}
+
+function withSocial(response) {
+  const type = response.headers.get("Content-Type") || "";
+  if (!type.includes("text/html")) return response;
+  const row = socialRow();
+  if (!row) return response;
+  let placed = false;
+  const nextToEmail = { element(el) { if (placed) return; placed = true; el.append(row, { html: true }); } };
+  return new HTMLRewriter()
+    .on("head", { element(el) { el.append(SOCIAL_CSS, { html: true }); } })
+    .on("p.contact", nextToEmail)
+    .on("[data-social-footer]", nextToEmail)
+    .on("body", { element(el) { el.onEndTag((end) => { if (!placed) end.before(
+      '<footer class="ees-foot"><p>Questions? Write to me at <a href="mailto:' + SOCIAL_EMAIL + '">' + SOCIAL_EMAIL + '</a></p>' + row + '</footer>',
+      { html: true }); }); } })
+    .transform(response);
+}
+
+async function page(request, env, path) {
+  return withSocial(await serve(request, env, path));
+}
+
+// ---------------------------------------------------------------------------------------------
 // STRIPE -> MAILERLITE (Own Your 2027 buyers), added 10 Dec 2026
 // Stripe sends "checkout.session.completed" to /api/stripe-webhook. We check Stripe's signature, keep only
 // paid sessions from the Own Your 2027 payment link, read the line items from Stripe (to see whether the
@@ -210,15 +269,15 @@ export default {
 
     if (host === HOME_HOST) {
       if (path === "/" || path === "/index.html" || path === "/home" || path === "/home.html") {
-        if (COMING_SOON && !url.searchParams.has("preview")) return serve(request, env, "/coming-soon");
-        return serve(request, env, "/home");
+        if (COMING_SOON && !url.searchParams.has("preview")) return page(request, env, "/coming-soon");
+        return page(request, env, "/home");
       }
-      if (path === "/party" || path === "/party/") return serve(request, env, "/party");
-      if (path === "/party/thanks" || path === "/party/thanks/") return serve(request, env, "/party-thanks");
+      if (path === "/party" || path === "/party/") return page(request, env, "/party");
+      if (path === "/party/thanks" || path === "/party/thanks/") return page(request, env, "/party-thanks");
       if (path === "/own-your-time.ics") return env.ASSETS.fetch(request);
-      if (path === "/privacy" || path === "/privacy/") return serve(request, env, "/privacy");
-      if (path === "/own-your-2027" || path === "/own-your-2027/") return serve(request, env, "/own-your-2027");
-      if (path === "/own-your-2027/thanks" || path === "/own-your-2027/thanks/") return serve(request, env, "/own-your-2027-thanks");
+      if (path === "/privacy" || path === "/privacy/") return page(request, env, "/privacy");
+      if (path === "/own-your-2027" || path === "/own-your-2027/") return page(request, env, "/own-your-2027");
+      if (path === "/own-your-2027/thanks" || path === "/own-your-2027/thanks/") return page(request, env, "/own-your-2027-thanks");
       if (path === "/own-your-2027.ics") return env.ASSETS.fetch(request);
       if (/\.mp4$/i.test(path)) return serveVideo(request, env);
       if (FILE.test(path)) return env.ASSETS.fetch(request);
