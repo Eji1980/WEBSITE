@@ -74,9 +74,9 @@ function serve(request, env, path) {
 // To add or change a link: fill in its url below and push. An empty url is simply not shown.
 // Business accounts only: never Eji's private Instagram (ejieze) or anything Osisi. No phone, no address.
 const SOCIAL = [
-  { name: "LinkedIn", url: "" },   // business LinkedIn profile URL (waiting for Eji)
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/eji-eze-stenlund-672721aa/" },
   { name: "Instagram", url: "https://www.instagram.com/ejiezestenlund" },
-  { name: "Facebook", url: "" },   // Facebook Page URL (waiting for Eji)
+  { name: "Facebook", url: "https://www.facebook.com/ejiezestenlund" },
   { name: "YouTube", url: "" },    // comes later
 ];
 const SOCIAL_EMAIL = "eji@ejiezestenlund.com";
