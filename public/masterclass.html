@@ -239,6 +239,8 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .pop input[type=text],.pop input[type=email]{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:16px Inter,sans-serif;background:#fff}
 .pop .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin:16px 0 20px}
 .pop .consent input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--clay);cursor:pointer}
+.pop .consent{margin-bottom:0}
+.pop .priv{font-size:13px;color:var(--muted);margin:14px 0 18px}.pop .priv a{color:var(--deep)}
 .pop .btn{width:100%}
 .pop .x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;border-radius:999px}
 .pop .x:hover{background:var(--blush)}
@@ -253,6 +255,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <label>First name<input type="text" name="name" required autocomplete="given-name"></label>
 <label>Email<input type="email" name="email" required autocomplete="email"></label>
 <label class="consent"><input type="checkbox" name="consent" value="1"> I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time.</label>
+<p class="priv">Your details are used to send you the invitation and to shape the session around your answers. If you tick the box, you'll also receive my emails. You can unsubscribe, or ask me to delete your details, at any time: eji@ejiezestenlund.com<br>Read more in my <a href="/privacy">privacy policy</a>.</p>
 <button class="btn" type="submit">Save my seat</button>
 </form>
 </dialog>
