@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Eji Eze Stenlund//Masterclass//EN
+BEGIN:VEVENT
+UID:masterclass-vip-20270113@ejiezestenlund.com
+DTSTAMP:20261215T120000Z
+DTSTART:20270113T160000Z
+DTEND:20270113T203000Z
+SUMMARY:Own Your Time. Lead with Confidence. (VIP)
+LOCATION:Google Meet (link by email)
+DESCRIPTION:Your Google Meet link comes by email from eji@ejiezestenlund.com before we start.
+END:VEVENT
+END:VCALENDAR

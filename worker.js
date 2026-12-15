@@ -7,6 +7,11 @@
 // - ejiezestenlund.com/own-your-2027   -> paid workshop page, Mon 21 Dec, Stripe payment link (public/own-your-2027.html)
 // - ejiezestenlund.com/own-your-2027/thanks -> thank-you page after payment, fires the Meta Purchase (public/own-your-2027-thanks.html)
 // - ejiezestenlund.com/own-your-2027.ics -> calendar file for the workshop (public/own-your-2027.ics)
+// - ejiezestenlund.com/masterclass     -> masterclass ticket page, Wed 13 Jan 2027 (public/masterclass.html) DRAFT, noindex
+// - ejiezestenlund.com/masterclass/vip -> VIP upgrade page, shown straight after sign-up (public/masterclass-vip.html)
+// - ejiezestenlund.com/masterclass/thanks -> thank-you, free seat (public/masterclass-thanks.html)
+// - ejiezestenlund.com/masterclass/vip-thanks -> thank-you, VIP seat (public/masterclass-vip-thanks.html)
+// - ejiezestenlund.com/masterclass.ics, /masterclass-vip.ics -> calendar files for the two thank-you pages
 // - POST /api/stripe-webhook           -> Stripe "checkout.session.completed": adds Own Your 2027 buyers to MailerLite (see below)
 //   any other page on ejiezestenlund.com -> redirect (301) to the same path on theownershipreset.com
 //   (images and other files are served directly so the homepage can use them)
@@ -279,6 +284,11 @@ export default {
       if (path === "/own-your-2027" || path === "/own-your-2027/") return page(request, env, "/own-your-2027");
       if (path === "/own-your-2027/thanks" || path === "/own-your-2027/thanks/") return page(request, env, "/own-your-2027-thanks");
       if (path === "/own-your-2027.ics") return env.ASSETS.fetch(request);
+      if (path === "/masterclass" || path === "/masterclass/") return page(request, env, "/masterclass");
+      if (path === "/masterclass/vip" || path === "/masterclass/vip/") return page(request, env, "/masterclass-vip");
+      if (path === "/masterclass/thanks" || path === "/masterclass/thanks/") return page(request, env, "/masterclass-thanks");
+      if (path === "/masterclass/vip-thanks" || path === "/masterclass/vip-thanks/") return page(request, env, "/masterclass-vip-thanks");
+      if (path === "/masterclass.ics" || path === "/masterclass-vip.ics") return env.ASSETS.fetch(request);
       if (/\.mp4$/i.test(path)) return serveVideo(request, env);
       if (FILE.test(path)) return env.ASSETS.fetch(request);
       return redirect(url, MAIN_HOST);
