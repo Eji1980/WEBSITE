@@ -259,7 +259,10 @@ async function masterclassAnswers(request, env) {
   const sub = (await r.json()).data || {};
   if (!(sub.groups || []).some((g) => String(g.id) === MC.group)) return new Response("Not found", { status: 404 });
   try {
-    await ml(env, "PUT", "/subscribers/" + sub.id, { fields });
+    // Only save into fields that exist in MailerLite (new fields are created by Eji's yes, never here).
+    const have = new Set(((await ml(env, "GET", "/fields?limit=100")).data || []).map((f) => f.key));
+    for (const k of Object.keys(fields)) if (!have.has(k)) delete fields[k];
+    if (Object.keys(fields).length) await ml(env, "PUT", "/subscribers/" + sub.id, { fields });
   } catch (err) {
     console.log("masterclass-answers error", String(err));
     return new Response("MailerLite error", { status: 502 });
