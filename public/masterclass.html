@@ -249,15 +249,15 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .pop .consent input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--clay);cursor:pointer}
 .pop .consent{margin-bottom:0}
 .pop .priv{font-size:13px;color:var(--muted);margin:14px 0 18px}.pop .priv a{color:var(--deep)}
-.pop .btn{width:100%}
+.pop .btn{width:100%}.pop .btn:disabled{opacity:.7;cursor:wait}
+.pop .err{display:none;margin:12px 0 0;font-size:14px;color:#9c2a2a;text-align:center}
 .pop .x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;border-radius:999px}
 .pop .x:hover{background:var(--blush)}
 </style>
 <dialog class="pop" id="seat" aria-labelledby="seat-h">
-<!-- MAILERLITE TODO: this form is a placeholder and sends nothing yet. When Eji gives the MailerLite group,
-     post First name, Email and the consent box to the MailerLite embedded form (as on /party, see its ML object),
-     then go to /masterclass/thanks (17 Dec: confirmation page while VIP is hidden; /masterclass/vip when VIP is back). -->
-<form id="seatform" action="/masterclass/thanks" method="get">
+<!-- MAILERLITE (17 Dec): the pop-up posts to the MailerLite embedded form for the masterclass group (see ML in the script below),
+     the same way as /party, then goes to /masterclass/thanks. When VIP is shown again, send it to /masterclass/vip instead. -->
+<form id="seatform" novalidate>
 <button class="x" type="button" aria-label="Close" data-close>&times;</button>
 <h2 id="seat-h">Save your seat</h2>
 <label>First name<input type="text" name="name" required autocomplete="given-name"></label>
@@ -265,6 +265,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <label class="consent"><input type="checkbox" name="consent" value="1"> I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time.</label>
 <p class="priv">Your details are used to send you the invitation and to shape the session around your answers. If you tick the box, you'll also receive my emails. You can unsubscribe, or ask me to delete your details, at any time: eji@ejiezestenlund.com<br>Read more in my <a href="/privacy">privacy policy</a>.</p>
 <button class="btn" type="submit">Save my seat</button>
+<p class="err" id="seaterr" role="alert">Something went wrong. Please try again, or email eji@ejiezestenlund.com</p>
 </form>
 </dialog>
 
@@ -290,9 +291,31 @@ pop.querySelector('[data-close]').addEventListener('click',()=>pop.close());
 pop.addEventListener('click',e=>{if(e.target===pop)pop.close();});
 if(location.hash==='#seat')pop.showModal();
 
-// PLACEHOLDER: nothing is sent anywhere yet; after the browser checks name + email, go to the confirmation page (VIP upgrade page hidden for now).
-// TODO MAILERLITE: send the fields to the masterclass group here before moving on (see the comment on the form).
-form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;location.href='/masterclass/thanks';});
+/* MAILERLITE submit (as on /party): sends the fields to the MailerLite embedded form (masterclass group),
+   then goes to the confirmation page. VIP is hidden for now; when it's back, NEXT becomes '/masterclass/vip'. */
+const ML={
+  action:'https://assets.mailerlite.com/jsonp/2853130/forms/207095075693397692/subscribe',
+  fields:{name:'fields[name]',email:'fields[email]'},
+  consent:{name:'gdpr[]',value:"I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time."}
+};
+const NEXT='/masterclass/thanks';
+const err=el('seaterr'),sbtn=form.querySelector('button[type=submit]');
+form.addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  err.style.display='none';
+  if(!form.reportValidity())return;
+  const fd=new FormData(form),body=new URLSearchParams();
+  for(const [k,n] of Object.entries(ML.fields)){const v=(fd.get(k)||'').toString().trim();if(v)body.append(n,v);}
+  if(fd.get('consent'))body.append(ML.consent.name,ML.consent.value);
+  body.append('ml-submit','1');body.append('anticsrf','true');
+  sbtn.disabled=true;
+  try{
+    const r=await fetch(ML.action,{method:'POST',body,headers:{Accept:'application/json'}});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.success===false)throw new Error('MailerLite said no');
+    location.href=NEXT;
+  }catch(e){err.style.display='block';sbtn.disabled=false;}
+});
 }
 </script>
 </body>
