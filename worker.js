@@ -12,6 +12,7 @@
 // - ejiezestenlund.com/masterclass/thanks -> thank-you, free seat (public/masterclass-thanks.html)
 // - ejiezestenlund.com/masterclass/vip-thanks -> thank-you, VIP seat (public/masterclass-vip-thanks.html)
 // - ejiezestenlund.com/masterclass.ics, /masterclass-vip.ics -> calendar files for the two thank-you pages
+// - POST /api/masterclass-answers  -> saves the /masterclass/thanks questions on the person's MailerLite contact (see below)
 // - POST /api/stripe-webhook           -> Stripe "checkout.session.completed": adds Own Your 2027 buyers to MailerLite (see below)
 //   any other page on ejiezestenlund.com -> redirect (301) to the same path on theownershipreset.com
 //   (images and other files are served directly so the homepage can use them)
@@ -232,6 +233,40 @@ async function mailerliteAdd(b, env) {
   await ml(env, "POST", "/subscribers", { email: b.email, fields: f, groups: [String(group.id)] });
 }
 
+// ---------------------------------------------------------------------------------------------
+// MASTERCLASS ANSWERS (17 Dec 2026): the three questions on /masterclass/thanks.
+// Saves the answers on the person's EXISTING MailerLite contact, only if they are in the masterclass group
+// (it never creates a contact). Fields: role (shared with /party), mc_excited, mc_challenge.
+const MC = { group: "207095068293596876", fields: { role: "role", excited: "mc_excited", challenge: "mc_challenge" } };
+
+async function masterclassAnswers(request, env) {
+  if (!env.MAILERLITE_API_KEY) return new Response("Not set up", { status: 500 });
+  let d;
+  try { d = await request.json(); } catch (e) { return new Response("Bad JSON", { status: 400 }); }
+  const email = String(d.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return new Response("Bad email", { status: 400 });
+  const fields = {};
+  for (const [k, key] of Object.entries(MC.fields)) {
+    const v = String(d[k] || "").trim().slice(0, 1000);
+    if (v) fields[key] = v;
+  }
+  if (!Object.keys(fields).length) return new Response("Nothing to save", { status: 400 });
+  const r = await fetch(ML_API + "/subscribers/" + encodeURIComponent(email), {
+    headers: { Authorization: "Bearer " + env.MAILERLITE_API_KEY, Accept: "application/json" },
+  });
+  if (r.status === 404) return new Response("Not found", { status: 404 });
+  if (!r.ok) return new Response("MailerLite " + r.status, { status: 502 });
+  const sub = (await r.json()).data || {};
+  if (!(sub.groups || []).some((g) => String(g.id) === MC.group)) return new Response("Not found", { status: 404 });
+  try {
+    await ml(env, "PUT", "/subscribers/" + sub.id, { fields });
+  } catch (err) {
+    console.log("masterclass-answers error", String(err));
+    return new Response("MailerLite error", { status: 502 });
+  }
+  return json({ ok: true });
+}
+
 async function verifyStripe(body, header, secret) {
   const parts = {};
   for (const kv of header.split(",")) {
@@ -267,6 +302,11 @@ export default {
     if (path === "/api/stripe-webhook") {
       if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
       return stripeWebhook(request, env);
+    }
+
+    if (path === "/api/masterclass-answers") {
+      if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+      return masterclassAnswers(request, env);
     }
 
     if (host === "www." + HOME_HOST) return redirect(url, HOME_HOST);

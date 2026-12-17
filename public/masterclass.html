@@ -329,6 +329,7 @@ form.addEventListener('submit',async ev=>{
     const r=await fetch(ML.action,{method:'POST',body,headers:{Accept:'application/json'}});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.success===false)throw new Error('MailerLite said no');
+    try{sessionStorage.setItem('mc-email',(fd.get('email')||'').toString().trim());}catch(e){} // for the questions on the thank-you page
     location.href=NEXT;
   }catch(e){err.style.display='block';sbtn.disabled=false;}
 });

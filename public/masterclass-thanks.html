@@ -38,6 +38,9 @@ h2{font-size:28px;color:var(--deep);margin-bottom:10px}
 .q input[type=radio]{accent-color:var(--clay);width:18px;height:18px}
 .q .btn{width:100%;margin:20px 0 0}
 .q .sent{display:none;text-align:center;color:var(--muted);font-size:15px;margin:12px 0 0}
+.q input[type=email]{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:16px Inter,sans-serif;background:#fff}
+.q .btn:disabled{opacity:.7;cursor:wait}
+.q [hidden]{display:none!important}
 .upg{background:var(--blush);border-color:var(--blush)}
 .vip-only{display:none!important}
 .sig{font-family:Allura,cursive;font-size:40px;color:var(--clay);margin:10px 0}
@@ -68,15 +71,17 @@ h2{font-size:28px;color:var(--deep);margin-bottom:10px}
 <div class="stepn">Step 3</div>
 <h2>A few quick questions</h2>
 <p>It helps me shape the afternoon for you.</p>
-<!-- MAILERLITE TODO: placeholder, sends nothing yet. When the MailerLite group is ready, save these answers to the
-     subscriber (custom fields), as on /party. -->
-<form class="q" id="q">
+<!-- MAILERLITE (17 Dec): answers go to /api/masterclass-answers (worker.js), which saves them on the person's existing
+     MailerLite contact (fields role, mc_excited, mc_challenge). The email comes from the sign-up pop-up (sessionStorage, never the URL);
+     if it isn't there (e.g. another device), an Email box shows. -->
+<form class="q" id="q" novalidate>
+<label id="qemail" hidden>Your email (the one you signed up with)<input type="email" name="email" autocomplete="email"></label>
 <label>What are you most excited about?<textarea name="excited"></textarea></label>
 <label>Which best describes you?</label>
 <div class="radios"><label><input type="radio" name="role" value="Founder or business owner"> Founder or business owner</label><label><input type="radio" name="role" value="Senior leader or executive"> Senior leader or executive</label><label><input type="radio" name="role" value="Manager or team leader"> Manager or team leader</label><label><input type="radio" name="role" value="Other"> Other</label></div>
 <label>What's your biggest challenge with your time and leadership right now?<textarea name="challenge"></textarea></label>
 <button class="btn" type="submit">Send</button>
-<p class="sent" id="sent">Preview only: answers aren't sent anywhere yet.</p>
+<p class="sent" id="sent" role="status"></p>
 </form>
 </div>
 <div class="card upg vip-only"><!-- VIP hidden for now (Eji, 17 Dec): delete the .vip-only rule in <style> to show this box again -->
@@ -90,8 +95,30 @@ h2{font-size:28px;color:var(--deep);margin-bottom:10px}
 <p class="small"><a href="/privacy">Privacy</a></p>
 </div>
 <script>
-// PLACEHOLDER: the questions are not sent anywhere yet (see MAILERLITE TODO above)
-document.getElementById('q').addEventListener('submit',e=>{e.preventDefault();document.getElementById('sent').style.display='block';});
+{
+const f=document.getElementById('q'),sent=document.getElementById('sent'),box=document.getElementById('qemail'),btn=f.querySelector('button[type=submit]');
+let email='';try{email=sessionStorage.getItem('mc-email')||'';}catch(e){}
+if(!email){box.hidden=false;box.querySelector('input').required=true;}
+const say=t=>{sent.textContent=t;sent.style.display='block';};
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!f.reportValidity())return;
+  const fd=new FormData(f);
+  const data={email:email||(fd.get('email')||'').toString().trim(),role:fd.get('role')||'',excited:(fd.get('excited')||'').toString().trim(),challenge:(fd.get('challenge')||'').toString().trim()};
+  if(!data.role&&!data.excited&&!data.challenge){say('Please answer at least one question.');return;}
+  btn.disabled=true;
+  try{
+    const r=await fetch('/api/masterclass-answers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(r.status===404){box.hidden=false;box.querySelector('input').required=true;email='';throw new Error('not found');}
+    if(!r.ok)throw new Error('failed');
+    f.querySelectorAll('label,.radios,button').forEach(x=>x.hidden=true);
+    say('Thank you! I\'ll read your answers before we start.');
+  }catch(err){
+    btn.disabled=false;
+    say(err.message==='not found'?"I couldn't find that email. Please type the one you signed up with.":'Something went wrong. Please try again, or email eji@ejiezestenlund.com');
+  }
+});
+}
 </script>
 </body>
 </html>
