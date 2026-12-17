@@ -58,6 +58,10 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .video{position:relative;aspect-ratio:16/9;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#2c3a6e,#0b1433);box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .payoff-under{margin:24px auto 0}
+/* "Tap for sound" (17 Dec): phones and tablets only, where YouTube hides the unmute button. Desktop keeps YouTube's own controls. */
+.sound{display:none;position:absolute;left:14px;bottom:14px;z-index:2;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border:0;border-radius:999px;background:var(--clay);color:#fff;font:600 16px/1 Inter,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.sound:hover{background:var(--warm)}.sound:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+@media (hover:none) and (pointer:coarse){.sound{display:inline-flex}}
 .creds{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding:22px 16px;margin-top:26px;background:rgba(11,20,51,.85);color:#c9cde0;font-size:15px}
 .creds b{color:#fff;font-weight:600}
 .under{padding:26px 0 0}
@@ -85,7 +89,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <h1>Own Your Time. Lead with Confidence.</h1>
 <!-- VIDEO (17 Dec): Eji's interview video on YouTube (unlisted, id _E2tn5TFf-I), privacy-friendly youtube-nocookie embed.
      Autoplays muted (captions are burned in), normal player controls so people can turn the sound on. Not lazy-loaded: it's in the hero. -->
-<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/_E2tn5TFf-I?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Own Your Time. Lead with Confidence. A message from Eji" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="video"><iframe id="ytv" src="https://www.youtube-nocookie.com/embed/_E2tn5TFf-I?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;enablejsapi=1" title="Own Your Time. Lead with Confidence. A message from Eji" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><button type="button" class="sound" id="sound">🔊 Tap for sound</button></div>
 <p class="payoff payoff-under">A free live masterclass for founders and leaders. One afternoon with my ALIGN system. You'll leave knowing what matters most for your 2027, what's in the way, and your first step.</p>
 <div class="under"><a class="btn" href="#seat" data-seat>Save my free seat</a><p class="note">Free · live on Google Meet · about 4 hours</p><!-- VIP hidden for now: was "Free · about 4 hours, plus the VIP hour, live on Google Meet · optional VIP seat $47" --></div>
 </div>
@@ -294,6 +298,13 @@ const pad=n=>String(n).padStart(2,'0');
 function tick(){let t=Math.max(0,start-Date.now())/1000;el('d').textContent=pad(Math.floor(t/86400));el('h').textContent=pad(Math.floor(t%86400/3600));el('m').textContent=pad(Math.floor(t%3600/60));el('s').textContent=pad(Math.floor(t%60));}
 tick();setInterval(tick,1000);
 
+// "Tap for sound": unmute the hero video, restart it from the beginning, then hide the button.
+// Talks to the YouTube player with postMessage (enablejsapi=1 on the embed), so no extra script is loaded.
+{
+const yt=el('ytv'),snd=el('sound');
+const cmd=(func,args=[])=>yt.contentWindow&&yt.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*');
+snd.addEventListener('click',()=>{cmd('unMute');cmd('setVolume',[100]);cmd('seekTo',[0,true]);cmd('playVideo');snd.remove();});
+}
 // Sticky join bar: shows once the reader is past the hero, hides while the tickets are on screen
 const st=el('sticky');let pastHero=false,ticketsIn=false;
 const upd=()=>{const on=pastHero&&!ticketsIn;st.classList.toggle('on',on);st.setAttribute('aria-hidden',String(!on));st.querySelector('a').tabIndex=on?0:-1;};
