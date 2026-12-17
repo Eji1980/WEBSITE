@@ -48,16 +48,15 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .hero .veil{position:absolute;inset:0;background:rgba(14,25,64,.70)}
 .hero .col{position:relative}
 .eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--peach)}
-.hero h1{font-size:clamp(40px,6.4vw,64px);line-height:1.05;margin:12px 0 16px}
+.hero h1{font-size:clamp(40px,6.4vw,64px);line-height:1.05;margin:12px 0 24px}
 .payoff{font-size:clamp(17px,2.2vw,20px);color:#e3e6f0;max-width:600px;margin:0 auto 26px}
-.video{position:relative;aspect-ratio:16/9;max-width:600px;margin:0 auto;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#2c3a6e,#0b1433);box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.video .soon{position:absolute;left:12px;bottom:12px;background:rgba(11,20,51,.82);color:#fff;font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px}
+.video{position:relative;aspect-ratio:16/9;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#2c3a6e,#0b1433);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.payoff-under{margin:24px auto 0}
 .creds{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding:22px 16px;margin-top:26px;background:rgba(11,20,51,.85);color:#c9cde0;font-size:15px}
 .creds b{color:#fff;font-weight:600}
 .under{padding:26px 0 0}
 .note{font-size:14px;color:#b8bfd8;margin-top:10px}
-@media (min-width:601px){.video{max-width:clamp(440px,calc((100vh - 420px)*1.78),600px)}}
 @media (max-width:600px){
 .top{gap:6px;padding:8px 12px 10px;font-size:12px;line-height:1.45;text-align:center}
 .top b{letter-spacing:.04em}
@@ -67,7 +66,8 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .hero{padding-top:26px}
 .eyebrow{font-size:11px}
 .hero h1{font-size:40px;margin:8px 0 12px}
-.payoff{font-size:16px;line-height:1.55;margin-bottom:20px}
+.payoff{font-size:16px;line-height:1.55}.payoff-under{margin-top:18px}
+.hero h1{margin-bottom:18px}
 .video{border-radius:12px}
 .under{padding-top:20px}
 .note{margin-top:8px}
@@ -78,10 +78,11 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <div class="col">
 <div class="eyebrow">Hosted by Eji Eze Stenlund</div>
 <h1>Own Your Time. Lead with Confidence.</h1>
-<p class="payoff">A free live masterclass for founders and leaders: in one afternoon, define what leading with focus and confidence looks like for you, and leave with measures you choose.</p>
-<!-- VIDEO: placeholder until Eji sends the interview video. Replace the img + label with the <video> (as on /own-your-2027). -->
-<div class="video"><img src="/eji-video-portrait.jpg" alt="Eji Eze Stenlund"><span class="soon">Video coming soon</span></div>
-<div class="under"><a class="btn" href="#seat" data-seat>Save my free seat</a><p class="note">Free · about 3 hours, live on Google Meet · optional VIP seat $47</p></div>
+<!-- VIDEO (17 Dec): Eji's interview video on YouTube (unlisted, id _E2tn5TFf-I), privacy-friendly youtube-nocookie embed.
+     Autoplays muted (captions are burned in), normal player controls so people can turn the sound on. Not lazy-loaded: it's in the hero. -->
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/_E2tn5TFf-I?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Own Your Time. Lead with Confidence. A message from Eji" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<p class="payoff payoff-under">A free live masterclass for founders and leaders: in one afternoon, define what leading with focus and confidence looks like for you, and leave with measures you choose.</p>
+<div class="under"><a class="btn" href="#seat" data-seat>Save my free seat</a><p class="note">Free · about 4 hours, plus the VIP hour, live on Google Meet · optional VIP seat $47</p></div>
 </div>
 <div class="creds"><span><b>20 years</b> of leadership</span><span><b>15–20 teams</b> built and improved</span><span><b>Founder</b> of two ventures</span><span><b>Martha Beck</b> Wayfinder-trained coach</span></div>
 </section>
@@ -127,7 +128,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <h2>What, when and why</h2>
 <div class="www">
 <div><h3>What</h3><p>A live, interactive masterclass. Real questions, real tools, and time to apply them to your own year.</p></div>
-<div><h3>When</h3><p>Wednesday 13 January, 17:00 Stockholm (16:00 London · 11:00 New York · 20:00 Dubai). About 3 hours, plus the VIP hour.</p></div>
+<div><h3>When</h3><p>Wednesday 13 January, 17:00 Stockholm (16:00 London · 11:00 New York · 20:00 Dubai). About 4 hours, plus the VIP hour.</p></div>
 <div><h3>Why now</h3><p>January is when the year's patterns are set. What you decide in the first weeks shapes the next twelve months.</p></div>
 <div class="forcard"><h3>This is for you if</h3><ul><li>You're a leader, founder or business owner.</li><li>You want to keep growing while creating more freedom in how you spend your time.</li><li>You value your own development and enjoy learning with others.</li></ul></div>
 </div>
