@@ -285,6 +285,9 @@ export default {
       if (path === "/own-your-2027/thanks" || path === "/own-your-2027/thanks/") return page(request, env, "/own-your-2027-thanks");
       if (path === "/own-your-2027.ics") return env.ASSETS.fetch(request);
       if (path === "/masterclass" || path === "/masterclass/") return page(request, env, "/masterclass");
+      // VIP HIDDEN FOR NOW (Eji, 17 Dec): the VIP upgrade page only opens with ?preview (for Eji's test purchase);
+      // everyone else goes to the free confirmation page. To show VIP again: delete the redirect line below.
+      if ((path === "/masterclass/vip" || path === "/masterclass/vip/") && !url.searchParams.has("preview")) return Response.redirect(new URL("/masterclass/thanks", url).toString(), 302);
       if (path === "/masterclass/vip" || path === "/masterclass/vip/") return page(request, env, "/masterclass-vip");
       if (path === "/masterclass/thanks" || path === "/masterclass/thanks/") return page(request, env, "/masterclass-thanks");
       if (path === "/masterclass/vip-thanks" || path === "/masterclass/vip-thanks/") return page(request, env, "/masterclass-vip-thanks");
