@@ -39,6 +39,7 @@ h2{font-size:28px;color:var(--deep);margin-bottom:10px}
 .q .btn{width:100%;margin:20px 0 0}
 .q .sent{display:none;text-align:center;color:var(--muted);font-size:15px;margin:12px 0 0}
 .upg{background:var(--blush);border-color:var(--blush)}
+.vip-only{display:none!important}
 .sig{font-family:Allura,cursive;font-size:40px;color:var(--clay);margin:10px 0}
 .small{font-size:14px;color:var(--muted)}.small a{color:inherit}
 @media(max-width:600px){.hero{padding:48px 20px 44px}.btn{display:block;margin:10px 0}}
@@ -78,7 +79,7 @@ h2{font-size:28px;color:var(--deep);margin-bottom:10px}
 <p class="sent" id="sent">Preview only: answers aren't sent anywhere yet.</p>
 </form>
 </div>
-<div class="card upg">
+<div class="card upg vip-only"><!-- VIP hidden for now (Eji, 17 Dec): delete the .vip-only rule in <style> to show this box again -->
 <h2>Want the VIP seat?</h2>
 <p>An extra live Q&amp;A hour, the replay and the workbook for $47</p>
 <!-- STRIPE TODO: replace href with Eji's $47 Stripe payment link (after payment: /masterclass/vip-thanks). For now it goes straight there. -->

@@ -27,6 +27,11 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .btn:hover{background:var(--warm)}.btn:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
 .draft{display:inline-block;font-size:12px;color:#6b5210;background:#fff6d9;border:1px solid #e3c76a;border-radius:8px;padding:1px 8px;margin-bottom:10px}
 .c{text-align:center}
+/* VIP HIDDEN FOR NOW (Eji, 17 Dec): the VIP ticket and every mention of $47 / the VIP hour stay in the code with class
+   "vip-only". To show VIP again: delete these three rules, and send the pop-up to /masterclass/vip again (search "VIP hidden"). */
+.vip-only{display:none!important}
+.tickets{grid-template-columns:minmax(0,1fr)!important;max-width:480px!important}
+.free-only{}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -81,8 +86,8 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <!-- VIDEO (17 Dec): Eji's interview video on YouTube (unlisted, id _E2tn5TFf-I), privacy-friendly youtube-nocookie embed.
      Autoplays muted (captions are burned in), normal player controls so people can turn the sound on. Not lazy-loaded: it's in the hero. -->
 <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/_E2tn5TFf-I?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Own Your Time. Lead with Confidence. A message from Eji" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<p class="payoff payoff-under">A free live masterclass for founders and leaders: in one afternoon, define what leading with focus and confidence looks like for you, and leave with measures you choose.</p>
-<div class="under"><a class="btn" href="#seat" data-seat>Save my free seat</a><p class="note">Free · about 4 hours, plus the VIP hour, live on Google Meet · optional VIP seat $47</p></div>
+<p class="payoff payoff-under">A free live masterclass for founders and leaders. One afternoon with my ALIGN system. You'll leave knowing what matters most for your 2027, what's in the way, and your first step.</p>
+<div class="under"><a class="btn" href="#seat" data-seat>Save my free seat</a><p class="note">Free · live on Google Meet · about 4 hours</p><!-- VIP hidden for now: was "Free · about 4 hours, plus the VIP hour, live on Google Meet · optional VIP seat $47" --></div>
 </div>
 <div class="creds"><span><b>20 years</b> of leadership</span><span><b>15–20 teams</b> built and improved</span><span><b>Founder</b> of two ventures</span><span><b>Martha Beck</b> Wayfinder-trained coach</span></div>
 </section>
@@ -93,9 +98,9 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .hook .big{font-family:Fraunces,serif;font-size:clamp(24px,3vw,30px);line-height:1.3;color:var(--deep);text-align:center;margin-bottom:22px}
 </style>
 <section class="band hook"><div class="col">
-<p class="big">One afternoon to decide how you'll lead your 2027.</p>
-<p>You've built something meaningful. Your calendar is full, people count on you, and the year ahead is full of possibility.</p>
-<p>In this masterclass I'll show you the five questions I use when I coach and mentor leaders, and you'll use them on your own year, live, with other ambitious leaders.</p>
+<p class="big">What would 2027 look like if everything didn't have to run through you?</p>
+<p>You've built something meaningful. People count on you, and the year ahead is full of possibility.</p>
+<p>Confident leadership isn't about having all the answers or doing it all. It begins with knowing what matters. In this masterclass I'll walk you through my ALIGN system, and you'll use it on your own year, live, with other ambitious leaders.</p>
 </div></section>
 
 <style>
@@ -110,8 +115,8 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 </style>
 <section class="band ba"><div class="col" style="max-width:860px">
 <div class="cols">
-<div><h3>Before</h3><!-- TODO: Eji's words for "Before" --><p class="ph">[placeholder: my words, coming]</p></div>
-<div><h3>After</h3><!-- TODO: Eji's words for "After" --><p class="ph">[placeholder: my words, coming]</p></div>
+<div><h3>Before</h3><p>So much needs your attention that there's little room left for what truly deserves it. Decisions, questions and meetings keep finding their way back to you.</p></div>
+<div><h3>After</h3><p>You know what matters most for your 2027, what's in the way, and your first step. You own your time, and you lead with confidence.</p></div>
 </div>
 <p class="imagine">Imagine starting 2027 knowing exactly what matters most, and leading from that.</p>
 </div></section>
@@ -128,9 +133,9 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <h2>What, when and why</h2>
 <div class="www">
 <div><h3>What</h3><p>A live, interactive masterclass. Real questions, real tools, and time to apply them to your own year.</p></div>
-<div><h3>When</h3><p>Wednesday 13 January, 17:00 Stockholm (16:00 London · 11:00 New York · 20:00 Dubai). About 4 hours, plus the VIP hour.</p></div>
+<div><h3>When</h3><p>Wednesday 13 January, 17:00 Stockholm (16:00 London · 11:00 New York · 20:00 Dubai). About 4 hours<span class="vip-only">, plus the VIP hour</span>.</p></div>
 <div><h3>Why now</h3><p>January is when the year's patterns are set. What you decide in the first weeks shapes the next twelve months.</p></div>
-<div class="forcard"><h3>This is for you if</h3><ul><li>You're a leader, founder or business owner.</li><li>You want to keep growing while creating more freedom in how you spend your time.</li><li>You value your own development and enjoy learning with others.</li></ul></div>
+<div class="forcard"><h3>This is for you if</h3><ul><li>You've built something meaningful, and you want 2027 to run on clarity, not on you.</li><li>You're a leader, founder or business owner.</li><li>You want to keep growing while creating more freedom in how you spend your time.</li><li>You value your own development and enjoy learning with others.</li></ul></div>
 </div>
 </div></section>
 
@@ -166,8 +171,10 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <div>
 <p class="from"><b>From:</b> Eji Eze Stenlund · Stockholm, Sweden</p>
 <p>Hi friend,</p>
-<p>For 20 years I've led teams and organisations, and built companies of my own. I've learned that owning your time is rarely about the calendar. It's about how you lead yourself, and then the people around you.</p>
-<p>Today I help founders and leaders lead with focus and own their time, with inner leadership work and practical tools, so the change lasts. On 13 January I'll share the questions and steps I use, and you'll put them to work on your own year.</p>
+<p>For 20 years, I've led teams and worked alongside leaders. And again and again, I've seen capable leaders and founders so busy with what needs their attention that there's little room left for what truly deserves it. I know that from the inside too.</p>
+<p>What I've learned is this: confident leadership isn't about having all the answers or doing it all. It begins with knowing what matters.</p>
+<p>Today I help founders and leaders own their time and lead with confidence, with inner leadership work and practical tools, so the change lasts. On 13 January, I'll share my ALIGN system, and you'll put it to work on your own year.</p>
+<p>And if you're thinking, &lsquo;There's no time for this right now,&rsquo; that's exactly where we'll begin.</p>
 <p>I'd love to see you there.</p>
 <div class="sig">Eji</div>
 </div></div></div></section>
@@ -186,12 +193,12 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 @media(max-width:700px){.tickets{grid-template-columns:1fr;max-width:480px;gap:30px}}
 </style>
 <section class="band join" id="tickets"><div class="col" style="max-width:900px">
-<h2>Choose your seat</h2>
+<h2 class="vip-only">Choose your seat</h2><h2 class="free-only">Save your free seat</h2>
 <div class="tickets">
 <div class="ticket"><h3>Free</h3><div class="price">$0</div>
 <ul><li>The live masterclass</li><li>The questions and tools</li><li>Time to apply them to your year</li></ul>
 <a class="btn" href="#seat" data-seat>Save my free seat</a></div>
-<div class="ticket vip"><span class="badge">Recommended</span><h3>VIP</h3><div class="price">$47</div>
+<div class="ticket vip vip-only"><span class="badge">Recommended</span><h3>VIP</h3><div class="price">$47</div>
 <ul><li>Everything in the free seat</li><li>An extra live Q&amp;A hour with Eji, straight after</li><li>The replay</li><li>The workbook</li></ul>
 <!-- Opens the same pop-up as every other button: sign-up first, then the VIP upgrade page (/masterclass/vip) -->
 <a class="btn" href="#seat" data-seat>Get the VIP seat</a></div>
@@ -205,8 +212,8 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 </style>
 <section class="band faq"><div class="col">
 <h2>Questions</h2>
-<details><summary>Is it really free?</summary><p>Yes. The VIP seat is an optional upgrade.</p></details>
-<details><summary>Will there be a replay?</summary><p>The replay is part of the VIP seat. Come live if you can: that's where the change happens.</p></details>
+<details><summary>Is it really free?</summary><p>Yes, completely free.</p><!-- with VIP: "Yes. The VIP seat is an optional upgrade." --></details>
+<details><summary>Will there be a replay?</summary><p>The masterclass is live. Come if you can: that's where the change happens.</p><!-- with VIP: "The replay is part of the VIP seat. Come live if you can: that's where the change happens." --></details>
 <details><summary>Is this for me if I don't lead a big team?</summary><p>Yes. Leading yourself is where it starts.</p></details>
 <details><summary>Will you sell something?</summary><p>At the end I'll share how you can keep working with me, for those who want to. No pressure, and the masterclass is complete on its own.</p></details>
 <details><summary>What do I need?</summary><p>A notebook, your 2027 in mind, and something warm to drink.</p></details>
@@ -249,8 +256,8 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <dialog class="pop" id="seat" aria-labelledby="seat-h">
 <!-- MAILERLITE TODO: this form is a placeholder and sends nothing yet. When Eji gives the MailerLite group,
      post First name, Email and the consent box to the MailerLite embedded form (as on /party, see its ML object),
-     then go to /masterclass/vip. For now the button only goes to /masterclass/vip. -->
-<form id="seatform" action="/masterclass/vip" method="get">
+     then go to /masterclass/thanks (17 Dec: confirmation page while VIP is hidden; /masterclass/vip when VIP is back). -->
+<form id="seatform" action="/masterclass/thanks" method="get">
 <button class="x" type="button" aria-label="Close" data-close>&times;</button>
 <h2 id="seat-h">Save your seat</h2>
 <label>First name<input type="text" name="name" required autocomplete="given-name"></label>
@@ -283,9 +290,9 @@ pop.querySelector('[data-close]').addEventListener('click',()=>pop.close());
 pop.addEventListener('click',e=>{if(e.target===pop)pop.close();});
 if(location.hash==='#seat')pop.showModal();
 
-// PLACEHOLDER: nothing is sent anywhere yet; after the browser checks name + email, go to the VIP upgrade page.
+// PLACEHOLDER: nothing is sent anywhere yet; after the browser checks name + email, go to the confirmation page (VIP upgrade page hidden for now).
 // TODO MAILERLITE: send the fields to the masterclass group here before moving on (see the comment on the form).
-form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;location.href='/masterclass/vip';});
+form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;location.href='/masterclass/thanks';});
 }
 </script>
 </body>
