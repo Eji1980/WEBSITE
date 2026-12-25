@@ -7,7 +7,7 @@
 // - ejiezestenlund.com/own-your-2027   -> paid workshop page, Mon 21 Dec, Stripe payment link (public/own-your-2027.html)
 // - ejiezestenlund.com/own-your-2027/thanks -> thank-you page after payment, fires the Meta Purchase (public/own-your-2027-thanks.html)
 // - ejiezestenlund.com/own-your-2027.ics -> calendar file for the workshop (public/own-your-2027.ics)
-// - ejiezestenlund.com/masterclass     -> masterclass ticket page, Wed 13 Jan 2027 (public/masterclass.html) DRAFT, noindex
+// - ejiezestenlund.com/masterclass     -> masterclass ticket page, Wed 27 Jan 2027 (public/masterclass.html) DRAFT, noindex
 // - ejiezestenlund.com/masterclass/vip -> VIP upgrade page, shown straight after sign-up (public/masterclass-vip.html)
 // - ejiezestenlund.com/masterclass/thanks -> thank-you, free seat (public/masterclass-thanks.html)
 // - ejiezestenlund.com/masterclass/vip-thanks -> thank-you, VIP seat (public/masterclass-vip-thanks.html)
