@@ -2,6 +2,8 @@
 // - ejiezestenlund.com/                -> personal coaching homepage (public/home.html)
 // - ejiezestenlund.com/party           -> party sign-up page, "Own Your Time" 17 Dec (public/party.html)
 // - ejiezestenlund.com/party/thanks    -> party thank-you page, fires the Meta Lead (public/party-thanks.html)
+// - ejiezestenlund.com/survey          -> survey page, the "biggest challenge" question (public/survey.html) noindex
+// - ejiezestenlund.com/survey/thanks   -> survey thank-you page, fires the Meta Lead after a sent form (public/survey-thanks.html)
 // - ejiezestenlund.com/own-your-time.ics -> calendar file for the party (public/own-your-time.ics)
 // - ejiezestenlund.com/privacy         -> privacy policy (public/privacy.html)
 // - ejiezestenlund.com/own-your-2027   -> paid workshop page, Mon 21 Dec, Stripe payment link (public/own-your-2027.html)
@@ -322,6 +324,8 @@ export default {
       }
       if (path === "/party" || path === "/party/") return page(request, env, "/party");
       if (path === "/party/thanks" || path === "/party/thanks/") return page(request, env, "/party-thanks");
+      if (path === "/survey" || path === "/survey/") return page(request, env, "/survey");
+      if (path === "/survey/thanks" || path === "/survey/thanks/") return page(request, env, "/survey-thanks");
       if (path === "/own-your-time.ics") return env.ASSETS.fetch(request);
       if (path === "/privacy" || path === "/privacy/") return page(request, env, "/privacy");
       if (path === "/own-your-2027" || path === "/own-your-2027/") return page(request, env, "/own-your-2027");
