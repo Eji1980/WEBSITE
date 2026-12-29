@@ -66,11 +66,13 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 textarea,input[type=email]{display:block;width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:#fff}
 textarea{min-height:170px;resize:vertical}
 textarea:focus-visible,input:focus-visible{outline:3px solid var(--peach);outline-offset:1px}
-.hint{font-size:15px;color:var(--muted);margin:8px 0 30px}
+.hint{font-size:15px;color:var(--muted);margin:8px 0 0}
+.count{font-size:13px;color:var(--muted);margin:2px 0 0;font-variant-numeric:tabular-nums}
+.long{font-size:15px;line-height:1.5;color:var(--clay);margin:0 0 30px}.long:not(:empty){margin-top:8px}
 .gift{background:var(--blush);border-radius:14px;padding:24px;margin:28px 0;text-align:center}
 .gift p{margin:0}.gift h3{font-size:30px;color:var(--deep);line-height:1.15;margin:4px 0 10px}.gift .more{font-weight:600;margin-top:10px}
 .ok{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5}.ok input{margin-top:2px}
-.priv{font-size:14px;line-height:1.55;color:var(--muted);margin:14px 0 20px}
+.priv{font-size:14px;line-height:1.55;color:var(--muted);margin:14px 0 20px}.priv a{color:var(--deep)}
 form .btn{width:100%}.btn:disabled{opacity:.6;cursor:default}
 .msg{margin:0;text-align:center;font-size:15px;line-height:1.5}.msg:not(:empty){margin-top:16px}
 
@@ -90,7 +92,7 @@ form .btn{width:100%}.btn:disabled{opacity:.6;cursor:default}
 <video id="film" controls playsinline preload="metadata" poster="/survey-film-poster.jpg" src="/survey-film.mp4" aria-label="A short film from Eji, 39 seconds, with captions"></video>
 <a class="btn" href="#form-top">Tell me in your own words</a>
 </div>
-<div class="creds"><span><b>20 years</b> of leadership</span><span><b>15–20 teams</b> built and improved</span><span><b>Founder</b> of two ventures</span><span><b>Martha Beck</b> Wayfinder-trained coach</span></div>
+<div class="creds"><span><b>20 years</b> of leadership</span><span><b>15–20 teams</b> built and improved</span><span><b>Founder</b> of two ventures</span><span>Completed <b>Martha Beck</b> Life Coach Training</span></div>
 </section>
 
 <section class="band turn"><div class="col"><p>A lot finds its way to you because you're capable. But that doesn't make it all yours.</p></div></section>
@@ -105,13 +107,16 @@ form .btn{width:100%}.btn:disabled{opacity:.6;cursor:default}
 <label class="opt"><input type="radio" name="role" id="r3" value="Both">Both</label>
 <label class="opt"><input type="radio" name="role" id="r4" value="Something else">Something else</label></fieldset>
 <label class="q big" for="answer">What is your single biggest challenge as a leader right now?</label>
-<textarea id="answer" name="challenge" required aria-describedby="hint"></textarea>
-<p class="hint" id="hint">I read every answer, so tell me as much as you like.</p>
+<textarea id="answer" name="challenge" required aria-describedby="hint count"></textarea>
+<p class="hint" id="hint">I read every answer, so take the space you need. Up to about 600 words.</p>
+<!-- The counter is read out when the box gets focus, not at each key press. Only #long (too long) is announced, once. -->
+<p class="count" id="count">4,000 characters left</p>
+<p class="long" id="long" role="status"></p>
 <label class="q" for="email">Where shall I send your One Thing at a Time tool?</label>
 <input type="email" id="email" name="email" required autocomplete="email" placeholder="Your email">
 <div class="gift"><p>Your thank-you gift</p><h3>One Thing at a Time</h3><p>Move from "everything needs my attention" to "I know exactly what to focus on next."</p><p class="more">More clarity. Confident action.</p></div>
 <label class="ok"><input type="checkbox" id="news" name="consent" value="1">I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time.</label>
-<p class="priv">I use your details to send you the tool and to read and reply to your answer. If you tick the box, you'll also receive my emails. You can ask me to delete your details at any time: eji@ejiezestenlund.com</p>
+<p class="priv"><a href="/privacy" target="_blank" rel="noopener">I use your details</a> to send you the tool and to read and reply to your answer. What I learn may shape my posts, pages and teaching, but never with your name. If you tick the box, you'll also receive my emails. You can ask me to delete your details at any time: eji@ejiezestenlund.com</p>
 <button class="btn" type="submit">Send my answer</button>
 <p class="msg" id="msg" role="alert"></p>
 </form>
@@ -123,40 +128,70 @@ form .btn{width:100%}.btn:disabled{opacity:.6;cursor:default}
 
 <script>
 {
-/* ============================================================================================
-   MAILERLITE: NOT CONNECTED YET. PUT THE FORM'S ADDRESS IN ML.action, BETWEEN THE QUOTES.
-   It is the form's action address in the MailerLite embed code, and looks like this:
-   https://assets.mailerlite.com/jsonp/2853130/forms/<form number>/subscribe
-   While it is empty, nothing is sent and the button says "This form isn't connected yet".
-   Works the same way as on /party. ML.fields maps each field here to its MailerLite name:
-   "role" exists already; "survey_challenge" must be created in MailerLite (type: text) and added to the form.
-   ML.consent must match the marketing-permission checkbox in the embed code.
-   Before going live: send one long test answer and check in MailerLite that all of it was saved
-   (long text may be cut at about 1,024 characters).
-   ============================================================================================ */
+/* MAILERLITE submit (as on /party): sends the fields to the MailerLite embedded form "Survey - website form"
+   (group "Survey - biggest challenge"), then goes to /survey/thanks. ML.consent must match the
+   marketing-permission checkbox in the embed code. */
 const ML={
-  action:'',
-  fields:{role:'fields[role]',challenge:'fields[survey_challenge]',email:'fields[email]'},
+  action:'https://assets.mailerlite.com/jsonp/2853130/forms/208189516504106122/subscribe',
+  role:'fields[role]',email:'fields[email]',
+  challenge:['fields[survey_challenge]','fields[survey_challenge_2]','fields[survey_challenge_3]','fields[survey_challenge_4]'],
   consent:{name:'gdpr[]',value:"I'd also like to receive emails from Eji with reflections and invitations. I can unsubscribe at any time."}
 };
+/* MailerLite holds at most 1,024 characters per field, so a long answer is split, in order, over four fields of at
+   most PART characters. Joined together they are exactly the answer.
+   A line break counts as two characters, in the counter and in the parts, because systems may store it as two. */
+const PART=1000,MAX=PART*ML.challenge.length;
+const size=t=>t.length+(t.match(/\n/g)||[]).length;
+function split(text){
+  // Whole visible characters (an emoji can be several code units), so none is cut in half
+  const chars=window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter('en',{granularity:'grapheme'}).segment(text),s=>s.segment):Array.from(text);
+  const parts=[];let i=0;
+  while(i<chars.length){
+    let j=i,n=0;
+    while(j<chars.length&&n+size(chars[j])<=PART){n+=size(chars[j]);j++;}
+    if(j===i)break;
+    // Never end or start a part on a space or line break: systems often trim those away
+    let k=j;
+    if(j<chars.length){while(k>i&&(/\s/.test(chars[k-1])||/\s/.test(chars[k])))k--;if(k===i)k=j;}
+    parts.push(chars.slice(i,k).join(''));i=k;
+  }
+  if(i>=chars.length&&parts.length<=ML.challenge.length)return parts;
+  // Answer so full that there is no room to move the joins: exactly PART characters in each part
+  const cp=Array.from(text),out=[];
+  for(let a=0;a<cp.length;a+=PART)out.push(cp.slice(a,a+PART).join(''));
+  return out;
+}
 const NEXT='/survey/thanks';
 const el=id=>document.getElementById(id);
-const form=el('form'),answer=el('answer'),msg=el('msg'),btn=form.querySelector('button');
+const form=el('form'),answer=el('answer'),msg=el('msg'),count=el('count'),long=el('long'),btn=form.querySelector('button');
+// Characters left. A longer text is never cut: it stays in the box, with a kind note, and can't be sent until it fits.
+const TOO_LONG='Your answer is a little too long. Nothing is lost: please shorten it a little, and then send it.';
+const num=n=>n.toLocaleString('en-GB')+(n===1?' character':' characters');
+function check(){
+  const left=MAX-size(answer.value),over=left<0;
+  count.textContent=over?num(-left)+' too many':num(left)+' left';
+  const note=over?TOO_LONG:'';
+  if(long.textContent!==note)long.textContent=note;
+  answer.setCustomValidity(note);
+}
+answer.addEventListener('input',check);check();
 form.addEventListener('submit',async ev=>{
   ev.preventDefault();
   msg.textContent='';
   if(!answer.value.trim())answer.value=''; // only spaces is not an answer
+  check();
   if(!form.reportValidity())return;
-  if(!ML.action){msg.textContent="This form isn't connected yet";return;}
   const fd=new FormData(form),body=new URLSearchParams();
-  for(const [k,n] of Object.entries(ML.fields)){const v=(fd.get(k)||'').toString().trim();if(v)body.append(n,v);}
+  body.append(ML.email,fd.get('email').trim());
+  body.append(ML.role,fd.get('role'));
+  split(answer.value.trim()).forEach((part,i)=>body.append(ML.challenge[i],part));
   if(fd.get('consent'))body.append(ML.consent.name,ML.consent.value);
   body.append('ml-submit','1');body.append('anticsrf','true');
   btn.disabled=true;
   try{
     const r=await fetch(ML.action,{method:'POST',body,headers:{Accept:'application/json'}});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||j.success===false)throw new Error('MailerLite said no');
+    if(!r.ok||j.success!==true)throw new Error('MailerLite did not say yes');
     // Tells /survey/thanks that a form was really sent, so the Meta Lead may fire there. Holds no answer and no email.
     try{sessionStorage.setItem('survey-sent','1');}catch(e){}
     location.href=NEXT;
@@ -166,7 +201,7 @@ form.addEventListener('submit',async ev=>{
     btn.disabled=false;
   }
 });
-addEventListener('pageshow',()=>{btn.disabled=false;}); // coming back with the Back button
+addEventListener('pageshow',()=>{btn.disabled=false;check();}); // coming back with the Back button
 }
 </script>
 </body>
