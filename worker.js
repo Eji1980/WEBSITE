@@ -42,29 +42,100 @@ function redirect(url, host, path) {
 
 // Videos: iPhones and iPads ask for a video in pieces ("Range" requests) and may refuse to play it if the
 // server sends the whole file instead. The static file server doesn't answer Range, so we cut the piece here.
-async function serveVideo(request, env) {
+// The piece is passed on while the file is being read, never after reading all of it, so a film starts quickly.
+// Cloudflare keeps a copy of each film (serving pieces straight from it), and browsers keep it for a day.
+const VIDEO_BROWSER_CACHE = "public, max-age=86400";
+// How long each film is, in bytes, under its fingerprint (ETag). Cloudflare doesn't tell the worker the length, and a
+// piece can't be sent without it. New or replaced film: add a line here. "curl -I" on the live film shows its ETag (a
+// local test server shows another one). A film that is missing here still plays, but starts slower on the first visits:
+// the worker then has to read all of it to learn its length.
+const VIDEO_SIZE = {
+  '"e8b1bc8b44f5bf4a023d635e84febb14"': 10151683, // survey-film.mp4
+  '"b958863b8b96adcdb8f256bc7757052d"': 22530160, // survey-film-16x9.mp4
+  '"82410b4c1f0904ed1188168187f5d2dc"': 23227897, // own-your-2027-video.mp4
+};
+async function serveVideo(request, env, ctx) {
   const res = await env.ASSETS.fetch(request);
-  const range = request.headers.get("Range");
-  const m = range && /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-  if (res.status !== 200 || request.method !== "GET" || !m || (m[1] === "" && m[2] === "")) {
-    const h = new Headers(res.headers);
-    h.set("Accept-Ranges", "bytes");
+  const etag = res.headers.get("ETag");
+  const h = new Headers(res.headers);
+  h.set("Accept-Ranges", "bytes");
+  if (res.ok || res.status === 304) h.set("Cache-Control", VIDEO_BROWSER_CACHE);
+
+  const range = (request.headers.get("Range") || "").trim();
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+  const ifRange = request.headers.get("If-Range"); // the browser has pieces of an older film: send the whole new one
+  if (res.status !== 200 || request.method !== "GET" || !m || (m[1] === "" && m[2] === "") || (ifRange && ifRange !== etag)) {
     return new Response(res.body, { status: res.status, headers: h });
   }
-  const buf = await res.arrayBuffer();
-  const size = buf.byteLength;
+
+  // Cloudflare's copy. The film's ETag is part of its name, so a replaced film is never served from an old copy.
+  if (etag) {
+    const name = new URL(request.url);
+    name.search = "?film=" + encodeURIComponent(etag);
+    try {
+      const hit = await caches.default.match(new Request(name, { headers: { Range: range } }));
+      if (hit && hit.status === 206 && hit.headers.get("Content-Range") && hit.headers.get("Content-Length")) {
+        drop(res.body);
+        h.set("Content-Range", hit.headers.get("Content-Range"));
+        h.set("Content-Length", hit.headers.get("Content-Length"));
+        return new Response(hit.body, { status: 206, headers: h });
+      }
+      if (hit) drop(hit.body);
+      else ctx.waitUntil(keepVideo(name, request.url, env).catch(() => {}));
+    } catch (e) { /* no copy to be had: cut the piece from the file */ }
+  }
+
+  let size = VIDEO_SIZE[etag], whole = null;
+  if (!size) { whole = await res.arrayBuffer(); size = whole.byteLength; }
   let start, end;
   if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }     // bytes=-500 (the last 500)
   else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
   if (start >= size || start > end) {
+    if (!whole) drop(res.body);
     return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size, "Accept-Ranges": "bytes" } });
   }
-  const h = new Headers(res.headers);
   h.set("Content-Range", "bytes " + start + "-" + end + "/" + size);
   h.set("Content-Length", String(end - start + 1));
-  h.set("Accept-Ranges", "bytes");
-  h.delete("ETag"); // the piece is not the whole file
-  return new Response(buf.slice(start, end + 1), { status: 206, headers: h });
+  if (whole) return new Response(whole.slice(start, end + 1), { status: 206, headers: h });
+  const { readable, writable } = new FixedLengthStream(end - start + 1);
+  ctx.waitUntil(copyPiece(res.body, writable, start, end, size).catch(() => {})); // fails when the visitor leaves: fine
+  return new Response(readable, { status: 206, headers: h });
+}
+function drop(body) { if (body) body.cancel().catch(() => {}); }
+async function keepVideo(name, address, env) {
+  const film = await env.ASSETS.fetch(new Request(address));
+  if (film.status !== 200) return drop(film.body);
+  const h = new Headers(film.headers);
+  h.set("Cache-Control", "public, max-age=2592000");
+  await caches.default.put(new Request(name), new Response(film.body, { headers: h }));
+}
+// Passes on bytes start..end of the file, piece by piece, and stops reading after the last one
+async function copyPiece(body, writable, start, end, size) {
+  const reader = body.getReader(), writer = writable.getWriter();
+  try {
+    let at = 0;
+    if (start === 0 && end === size - 1) {
+      reader.releaseLock(); writer.releaseLock();
+      return await body.pipeTo(writable);
+    }
+    while (at <= end) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const next = at + value.byteLength;
+      if (next > start) await writer.write(value.subarray(Math.max(0, start - at), Math.min(value.byteLength, end + 1 - at)));
+      at = next;
+      if (at > start && end === size - 1 && at < size) { // the rest of the file is wanted: pass it straight through
+        reader.releaseLock(); writer.releaseLock();
+        return await body.pipeTo(writable);
+      }
+    }
+    await writer.close();
+    reader.cancel().catch(() => {});
+  } catch (e) {
+    reader.cancel(e).catch(() => {});
+    writer.abort(e).catch(() => {});
+    throw e;
+  }
 }
 
 function serve(request, env, path) {
@@ -299,7 +370,7 @@ function json(o) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const host = url.hostname;
     const path = url.pathname;
@@ -339,7 +410,7 @@ export default {
       if (path === "/masterclass/thanks" || path === "/masterclass/thanks/") return page(request, env, "/masterclass-thanks");
       if (path === "/masterclass/vip-thanks" || path === "/masterclass/vip-thanks/") return page(request, env, "/masterclass-vip-thanks");
       if (path === "/masterclass.ics" || path === "/masterclass-vip.ics") return env.ASSETS.fetch(request);
-      if (/\.mp4$/i.test(path)) return serveVideo(request, env);
+      if (/\.mp4$/i.test(path)) return serveVideo(request, env, ctx);
       if (FILE.test(path)) return env.ASSETS.fetch(request);
       return redirect(url, MAIN_HOST);
     }

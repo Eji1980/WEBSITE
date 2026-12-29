@@ -43,6 +43,9 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 /* "Tap for sound": top left, so burned-in captions stay visible. page-frame.js runs it. ::after makes it easier to tap. */
 .sound{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:7px 12px;border:0;border-radius:999px;background:var(--clay);color:#fff;font:600 13px/1 Inter,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer}
 .sound::after{content:"";position:absolute;inset:-8px}
+.sound.loading{width:32px;padding:0;font-size:0;cursor:default}
+.sound.loading::before{content:"";width:16px;height:16px;margin:auto;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:film-loading .8s linear infinite}
+@keyframes film-loading{to{transform:rotate(1turn)}}
 .sound:hover{background:var(--warm)}.sound:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
 
 /* ---------- Credentials row ---------- */
