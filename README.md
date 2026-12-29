@@ -23,7 +23,8 @@ the pages will be reworked once the premium offer is finished).
 - Photos: `eji-hero-bg.jpg` (stage photo: homepage and leaders hero), `eji-hero-sunrise.jpg` (not in use), `eji-about.jpg` (portraits),
   `eji-hero-portrait.jpg` (social media preview).
 
-Every new page follows `PAGE-FORMAT.md` (see also `CLAUDE.md`).
+Every new page follows `PAGE-FORMAT.md` (see also `CLAUDE.md`). The shared design is in `public/page-frame.css`, with
+`public/page-frame.js` for the sticky bar and the films; /survey and /survey/thanks use them.
 
 ## Still to add
 Testimonials, prices and dates: add only real ones, once the offer is finished.

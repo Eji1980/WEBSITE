@@ -9,6 +9,14 @@
 
 Modelled on Eileen Wilder's SuperNova challenge page, with the shared opening of Myron Golden's and Daniel Priestley's pages: one centred column, a video near the top, nothing in the margins, a button always in reach. Vishen Lakhiani's rule sits on top: every ad goes to its own page with the same words, picture and voice, and the page has four parts: the ad's promise word for word, proof, one next step with one button, doubts answered and the button again.
 
+## One shared design file (29 Dec 2026)
+
+- **Every new page uses `public/page-frame.css` and never its own copy of the design.** It holds the parts all pages share: colours, type, hero with the blurred stage photo, video frame, button, credentials row, sticky join bar, thank-you hero and footer. `public/page-frame.js` runs the sticky bar and the films. A page's own `<style>` holds only what no other page has. To change the look, change the shared file, not one page.
+- **Films on pages start by themselves without sound**, play once and keep their normal controls, with a "Tap for sound" button that starts the film from the beginning with sound and then disappears. For visitors who have asked for reduced motion, the film doesn't start by itself.
+- **An upright film sits whole in the 16:9 frame**: centred, never cropped, the frame's navy gradient at the sides, no blurred copy. On phones the frame itself becomes 4:5, made smaller to fit the screen height.
+- **The main button is visible without scrolling on computer and phone.** Check at 1920x950, 1366x650, 390x700 and 360x640. While the cookie banner covers it, the sticky bar shows above the banner.
+- /survey and /survey/thanks use the shared file and are the example to copy. /party, /masterclass and /own-your-2027 were built before it and still have the same values inside the page.
+
 ## The frame (every page)
 
 1. **Top bar** (events and real deadlines only): date, the three cities (12:00 New York · 17:00 London · 18:00 Stockholm) and a live countdown to the real start. Never on the home page; never a fake timer.
