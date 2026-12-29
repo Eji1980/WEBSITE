@@ -16,20 +16,30 @@
   }
   window.fbq('consent', 'revoke'); // before init: no data until consent
 
+  // An event is a name ('PageView') or {name, params, once}: params go with it (e.g. Purchase value),
+  // once is a key that makes it fire only once per visit (remembered in sessionStorage),
+  // or once per person when "ever" is set too (remembered in localStorage).
+  function fire(ev) {
+    if (typeof ev === 'string') { window.fbq('track', ev); return; }
+    if (ev.once) {
+      try {
+        var memory = ev.ever ? localStorage : sessionStorage;
+        if (memory.getItem(ev.once)) return;
+        memory.setItem(ev.once, '1');
+      } catch (e) {}
+    }
+    if (ev.params) window.fbq('track', ev.name, ev.params); else window.fbq('track', ev.name);
+  }
+  // For an event that is only known after the page has loaded (e.g. a checked payment): sent now if the visitor
+  // has accepted, otherwise it waits for "Accept". Without consent it is never sent.
+  window.EJI_TRACK = function (ev) { if (started) fire(ev); else (cfg.events = cfg.events || []).push(ev); };
+
   var started = false;
   function start() {
     if (started || !cfg.id) return;
     started = true;
     window.fbq('init', cfg.id);
-    // An event is a name ('PageView') or {name, params, once}: params go with it (e.g. Purchase value),
-    // once is a key that makes it fire only once per visit (remembered in sessionStorage).
-    (cfg.events || []).forEach(function (ev) {
-      if (typeof ev === 'string') { window.fbq('track', ev); return; }
-      if (ev.once) {
-        try { if (sessionStorage.getItem(ev.once)) return; sessionStorage.setItem(ev.once, '1'); } catch (e) {}
-      }
-      if (ev.params) window.fbq('track', ev.name, ev.params); else window.fbq('track', ev.name);
-    });
+    (cfg.events || []).forEach(fire);
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://connect.facebook.net/en_US/fbevents.js';

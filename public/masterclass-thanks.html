@@ -7,8 +7,12 @@
 <!-- DRAFT (15 Dec 2026): kept out of search engines, the menu and the sitemap -->
 <meta name="robots" content="noindex, nofollow">
 <!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView + Lead, only after the visitor accepts cookies (see /consent.js), as on /party/thanks.
-     Lead fires here (Eji, 17 Dec). No Purchase until VIP is switched on (that goes on /masterclass/vip-thanks). -->
-<script>window.EJI_PIXEL={id:'1504644604933844',events:['PageView','Lead']};</script>
+     Lead (29 Dec): only after a sent sign-up form (/masterclass sets "mc-sent"), once per person, on whichever page comes
+     first: here, /masterclass/vip or /masterclass/vip-thanks. Purchase only on /masterclass/vip-thanks. -->
+<script>
+let sent=false;try{sent=sessionStorage.getItem('mc-sent')==='1';}catch(e){}
+window.EJI_PIXEL={id:'1504644604933844',events:sent?['PageView',{name:'Lead',once:'mc-lead',ever:true}]:['PageView']};
+</script>
 <script src="/consent.js"></script>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <style>

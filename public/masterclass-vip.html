@@ -6,9 +6,12 @@
 <title>You're in! Upgrade to VIP | Own Your Time. Lead with Confidence.</title>
 <!-- DRAFT (15 Dec 2026): kept out of search engines, the menu and the sitemap -->
 <meta name="robots" content="noindex, nofollow">
-<!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView only, after the visitor accepts cookies (see /consent.js), as on /party.
-     No Lead here: Lead fires on the two thank-you pages (TODO there). -->
-<script>window.EJI_PIXEL={id:'1504644604933844',events:['PageView']};</script>
+<!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView, and Lead only after a sent sign-up form (/masterclass sets "mc-sent"), once per
+     person (shared with the two thank-you pages). Only after the visitor accepts cookies (see /consent.js). -->
+<script>
+let sent=false;try{sent=sessionStorage.getItem('mc-sent')==='1';}catch(e){}
+window.EJI_PIXEL={id:'1504644604933844',events:sent?['PageView',{name:'Lead',once:'mc-lead',ever:true}]:['PageView']};
+</script>
 <script src="/consent.js"></script>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <style>

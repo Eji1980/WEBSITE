@@ -62,3 +62,14 @@ Send marketing emails only to buyers with `oy27_updates` = yes.
 - To test with Stripe's test mode: add a plain variable `OY27_PAYMENT_LINK` with the test payment link's id (plink_…),
   and use the test-mode signing secret and key; remove it and switch back to the live ones afterwards.
 - MailerLite automation (welcome email with the Zoom link on joining the group, reminders the day before and one hour before) is set up in MailerLite.
+
+## Masterclass VIP ($47, 29 Dec 2026)
+VIP is hidden from visitors until Eji says "show VIP"; `/masterclass/vip?preview` opens the VIP page for a test purchase.
+- Webhook: a paid checkout on `plink_1UndrYDXVqmk2QgCT7sv9YmK` adds the buyer to the MailerLite groups "Masterclass - 27 Jan - VIP"
+  and "Masterclass - 27 Jan", with `mc_vip_updates` = yes only if they chose "Yes, please email me" (else no). Same endpoint and
+  secrets as Own Your 2027. Test mode: plain variable `MC_VIP_PAYMENT_LINK`.
+- `/masterclass/vip-thanks`: the questions save to `role`, `mc_excited`, `mc_challenge` and `mc_vip_question`.
+- The payment link's after-payment address must be `https://ejiezestenlund.com/masterclass/vip-thanks?session_id={CHECKOUT_SESSION_ID}`:
+  the page asks `/api/masterclass-vip-paid` whether that order is paid, and only then sends Purchase (47 USD) to Meta.
+- Meta, only after cookie consent and once per person: Lead after a sent sign-up form, on whichever page comes first
+  (`/masterclass/thanks`, `/masterclass/vip`, `/masterclass/vip-thanks`); Purchase on `/masterclass/vip-thanks`.

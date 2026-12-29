@@ -15,7 +15,8 @@
 // - ejiezestenlund.com/masterclass/vip-thanks -> thank-you, VIP seat (public/masterclass-vip-thanks.html)
 // - ejiezestenlund.com/masterclass.ics, /masterclass-vip.ics -> calendar files for the two thank-you pages
 // - POST /api/masterclass-answers  -> saves the /masterclass/thanks questions on the person's MailerLite contact (see below)
-// - POST /api/stripe-webhook           -> Stripe "checkout.session.completed": adds Own Your 2027 buyers to MailerLite (see below)
+// - POST /api/stripe-webhook           -> Stripe "checkout.session.completed": adds Own Your 2027 and masterclass VIP buyers to MailerLite (see below)
+// - POST /api/masterclass-vip-paid    -> tells /masterclass/vip-thanks whether its Stripe payment is real and paid (yes/no, nothing else)
 //   any other page on ejiezestenlund.com -> redirect (301) to the same path on theownershipreset.com
 //   (images and other files are served directly so the homepage can use them)
 // - theownershipreset.com/             -> leaders page (public/leaders.html)
@@ -232,6 +233,7 @@ async function stripeWebhook(request, env) {
   try { event = JSON.parse(body); } catch (e) { return new Response("Bad JSON", { status: 400 }); }
   if (event.type !== "checkout.session.completed") return json({ ignored: "event type" });
   const session = event.data && event.data.object;
+  if (isVipSession(session, env)) return vipWebhook(session, env);
   const links = [OY27.paymentLink, env.OY27_PAYMENT_LINK].filter(Boolean);
   if (!session || !links.includes(session.payment_link)) return json({ ignored: "other payment link" });
   if (session.payment_status !== "paid") return json({ ignored: "not paid" });
@@ -307,30 +309,114 @@ async function mailerliteAdd(b, env) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// MASTERCLASS ANSWERS (17 Dec 2026): the three questions on /masterclass/thanks.
+// MASTERCLASS VIP ($47), added 29 Dec 2026. Same Stripe webhook and secrets as Own Your 2027, its own payment link.
+// A paid buyer is added to the MailerLite groups "Masterclass - 27 Jan - VIP" and "Masterclass - 27 Jan" (nothing
+// happens in a group they are already in), with mc_vip_updates = yes only if they chose "Yes, please email me" at
+// checkout, otherwise no. The group and fields are created if they don't exist.
+// Optional plain variable MC_VIP_PAYMENT_LINK: another payment link id to accept (e.g. the test-mode one).
+const MC_VIP = { paymentLink: "plink_1UndrYDXVqmk2QgCT7sv9YmK", group: "Masterclass - 27 Jan - VIP" };
+
+function isVipSession(session, env) {
+  return !!(session && session.payment_link && [MC_VIP.paymentLink, env.MC_VIP_PAYMENT_LINK].includes(session.payment_link));
+}
+
+async function vipWebhook(session, env) {
+  if (session.payment_status !== "paid") return json({ ignored: "not paid" });
+  try {
+    return json({ ok: true, vip: true, updates: await vipAdd(session, env) });
+  } catch (err) {
+    console.log("stripe-webhook VIP error", session.id, String(err));
+    return new Response("Error: " + String(err), { status: 500 }); // Stripe tries again later
+  }
+}
+
+function vipEmail(session) {
+  return String((session.customer_details && session.customer_details.email) || session.customer_email || "").trim().toLowerCase();
+}
+
+async function vipAdd(session, env) {
+  if (!env.MAILERLITE_API_KEY) throw new Error("MAILERLITE_API_KEY missing");
+  const email = vipEmail(session);
+  if (!email) throw new Error("no email on session");
+  const d = session.customer_details || {}, ci = session.collected_information || {};
+  const parts = (d.name || d.individual_name || ci.individual_name || "").trim().split(/\s+/).filter(Boolean);
+  const answer = (session.custom_fields || []).find((f) => f.type === "dropdown" && /email me|future events/i.test((f.label && f.label.custom) || ""));
+  const updates = /^yes/i.test((answer && answer.dropdown && answer.dropdown.value) || "");
+
+  const found = await ml(env, "GET", "/groups?limit=100&filter[name]=" + encodeURIComponent(MC_VIP.group));
+  let group = (found.data || []).find((g) => g.name === MC_VIP.group);
+  if (!group) group = (await ml(env, "POST", "/groups", { name: MC_VIP.group })).data;
+  const have = (await ml(env, "GET", "/fields?limit=100")).data || [];
+  for (const key of ["mc_vip_updates", MC.vipFields.vipq]) {
+    if (!have.some((f) => f.key === key)) await ml(env, "POST", "/fields", { name: key, type: "text" });
+  }
+  // Add or update (safe to repeat if Stripe sends the event twice). Other groups and answers stay as they are.
+  const fields = { mc_vip_updates: updates ? "yes" : "no" };
+  if (parts[0]) fields.name = parts[0];
+  if (parts.length > 1) fields.last_name = parts.slice(1).join(" ");
+  await ml(env, "POST", "/subscribers", { email, fields, groups: [String(group.id), MC.group] });
+  return updates;
+}
+
+// The paid VIP checkout behind a session id from Stripe's return address, or null if it isn't one
+async function vipSession(id, env) {
+  if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(String(id || ""))) return null;
+  if (!env.STRIPE_RESTRICTED_KEY) throw new Error("STRIPE_RESTRICTED_KEY missing");
+  const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + id, { headers: { Authorization: "Bearer " + env.STRIPE_RESTRICTED_KEY } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("Stripe API " + r.status);
+  const session = await r.json();
+  return isVipSession(session, env) && session.payment_status === "paid" ? session : null;
+}
+
+async function vipPaid(request, env) {
+  let d;
+  try { d = await request.json(); } catch (e) { return new Response("Bad JSON", { status: 400 }); }
+  try { return json({ paid: !!(await vipSession(d && d.session, env)) }); }
+  catch (err) { console.log("masterclass-vip-paid error", String(err)); return new Response("Stripe error", { status: 502 }); }
+}
+
+// ---------------------------------------------------------------------------------------------
+// MASTERCLASS ANSWERS (17 Dec 2026): the three questions on /masterclass/thanks, and the four on /masterclass/vip-thanks.
 // Saves the answers on the person's EXISTING MailerLite contact, only if they are in the masterclass group
-// (it never creates a contact). Fields: role (shared with /party), mc_excited, mc_challenge.
-const MC = { group: "207095068293596876", fields: { role: "role", excited: "mc_excited", challenge: "mc_challenge" } };
+// (it never creates a contact). Fields: role (shared with /party), mc_excited, mc_challenge, and for VIPs mc_vip_question.
+// From vip-thanks the paid Stripe checkout says who it is, so no email is needed; if the webhook hasn't added that
+// buyer yet, they are added here first.
+const MC = {
+  group: "207095068293596876",
+  fields: { role: "role", excited: "mc_excited", challenge: "mc_challenge" },
+  vipFields: { vipq: "mc_vip_question" },
+};
 
 async function masterclassAnswers(request, env) {
   if (!env.MAILERLITE_API_KEY) return new Response("Not set up", { status: 500 });
   let d;
   try { d = await request.json(); } catch (e) { return new Response("Bad JSON", { status: 400 }); }
-  const email = String(d.email || "").trim().toLowerCase();
+  let paid = null;
+  if (d.session) {
+    try { paid = await vipSession(d.session, env); }
+    catch (err) { console.log("masterclass-answers Stripe error", String(err)); } // go on with the email from the page
+  }
+  const email = (paid && vipEmail(paid)) || String(d.email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return new Response("Bad email", { status: 400 });
   const fields = {};
-  for (const [k, key] of Object.entries(MC.fields)) {
+  for (const [k, key] of Object.entries({ ...MC.fields, ...MC.vipFields })) {
     const v = String(d[k] || "").trim().slice(0, 1000);
     if (v) fields[key] = v;
   }
   if (!Object.keys(fields).length) return new Response("Nothing to save", { status: 400 });
-  const r = await fetch(ML_API + "/subscribers/" + encodeURIComponent(email), {
+  const look = () => fetch(ML_API + "/subscribers/" + encodeURIComponent(email), {
     headers: { Authorization: "Bearer " + env.MAILERLITE_API_KEY, Accept: "application/json" },
   });
-  if (r.status === 404) return new Response("Not found", { status: 404 });
-  if (!r.ok) return new Response("MailerLite " + r.status, { status: 502 });
-  const sub = (await r.json()).data || {};
-  if (!(sub.groups || []).some((g) => String(g.id) === MC.group)) return new Response("Not found", { status: 404 });
+  const inGroup = (c) => (c.groups || []).some((g) => String(g.id) === MC.group);
+  let r = await look();
+  if (!r.ok && r.status !== 404) return new Response("MailerLite " + r.status, { status: 502 });
+  let sub = r.ok ? (await r.json()).data || {} : {};
+  if (paid && !inGroup(sub)) {
+    try { await vipAdd(paid, env); r = await look(); sub = r.ok ? (await r.json()).data || {} : {}; }
+    catch (err) { console.log("masterclass-answers add error", String(err)); return new Response("MailerLite error", { status: 502 }); }
+  }
+  if (!inGroup(sub)) return new Response("Not found", { status: 404 });
   try {
     // Only save into fields that exist in MailerLite (new fields are created by Eji's yes, never here).
     const have = new Set(((await ml(env, "GET", "/fields?limit=100")).data || []).map((f) => f.key));
@@ -378,6 +464,11 @@ export default {
     if (path === "/api/stripe-webhook") {
       if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
       return stripeWebhook(request, env);
+    }
+
+    if (path === "/api/masterclass-vip-paid") {
+      if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+      return vipPaid(request, env);
     }
 
     if (path === "/api/masterclass-answers") {

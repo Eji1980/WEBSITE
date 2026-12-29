@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="A free live masterclass for founders and leaders. Wednesday 27 January, 17:00 Stockholm.">
 <!-- Meta Pixel (Eji Eze Stenlund Pixel): PageView only, after the visitor accepts cookies (see /consent.js), as on /party.
-     No Lead or Purchase here: Lead goes on /masterclass/thanks and /masterclass/vip-thanks, Purchase on /masterclass/vip-thanks. -->
+     No Lead or Purchase here: Lead goes on the page after the sent form, Purchase on /masterclass/vip-thanks. -->
 <script>window.EJI_PIXEL={id:'1504644604933844',events:['PageView']};</script>
 <script src="/consent.js"></script>
 <link href="/fonts/fonts.css" rel="stylesheet">
@@ -341,6 +341,7 @@ form.addEventListener('submit',async ev=>{
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.success===false)throw new Error('MailerLite said no');
     try{sessionStorage.setItem('mc-email',(fd.get('email')||'').toString().trim());}catch(e){} // for the questions on the thank-you page
+    try{sessionStorage.setItem('mc-sent','1');}catch(e){} // the next page may count a Lead (only after consent)
     location.href=NEXT;
   }catch(e){err.style.display='block';sbtn.disabled=false;}
 });
