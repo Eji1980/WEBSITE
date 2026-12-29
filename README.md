@@ -64,7 +64,7 @@ Send marketing emails only to buyers with `oy27_updates` = yes.
 - MailerLite automation (welcome email with the Zoom link on joining the group, reminders the day before and one hour before) is set up in MailerLite.
 
 ## Masterclass VIP ($47, 29 Dec 2026)
-VIP is hidden from visitors until Eji says "show VIP"; `/masterclass/vip?preview` opens the VIP page for a test purchase.
+After sign-up on /masterclass, people go to the VIP offer (`/masterclass/vip`) and then to their confirmation. Share picture: `masterclass-share-image.jpg`.
 - Webhook: a paid checkout on `plink_1UndrYDXVqmk2QgCT7sv9YmK` adds the buyer to the MailerLite groups "Masterclass - 27 Jan - VIP"
   and "Masterclass - 27 Jan", with `mc_vip_updates` = yes only if they chose "Yes, please email me" (else no). Same endpoint and
   secrets as Own Your 2027. Test mode: plain variable `MC_VIP_PAYMENT_LINK`.
