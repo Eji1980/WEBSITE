@@ -3,7 +3,10 @@
       Shows once the reader is past the hero (#hero), and also while the hero's button is below the visible part of the
       screen, for example under the cookie banner. Hides while the element in data-hide-with is on screen.
    2. Film: <video data-film controls playsinline …> starts by itself without sound and plays once (not if the visitor
-      has asked for reduced motion). The .sound button next to it starts it from the beginning with sound, then disappears. */
+      has asked for reduced motion). The .sound button next to it starts it from the beginning with sound, then disappears.
+      Two versions of a film: instead of src and poster, give data-tall + data-tall-poster (4:5, for phones up to 600px
+      wide) and data-wide + data-wide-poster (16:9, for tablets and computers). Only the one that fits is loaded.
+      If the 16:9 film can't be loaded, the 4:5 film is shown whole in the frame instead. */
 (function () {
   var bar = document.querySelector('.sticky'), hero = document.getElementById('hero');
   if (bar && hero) {
@@ -44,10 +47,24 @@
     var check = function () { if (!film.paused && !film.muted && film.volume > 0) done(); };
     film.addEventListener('volumechange', check);
     film.addEventListener('play', check);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    film.muted = true;
-    var started = film.play();
-    // Not allowed to start by itself (for example a phone saving battery): leave it ready, with sound, for a tap
-    if (started) started.catch(function () { if (film.paused) film.muted = false; });
+    var start = function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      film.muted = true;
+      var started = film.play();
+      // Not allowed to start by itself (for example a phone saving battery): leave it ready, with sound, for a tap
+      if (started) started.catch(function (e) { if (film.paused && e && e.name === 'NotAllowedError') film.muted = false; });
+    };
+    var tall = film.getAttribute('data-tall'), wide = film.getAttribute('data-wide');
+    if (tall && wide) {
+      var use = function (which) {
+        film.poster = film.getAttribute('data-' + which + '-poster');
+        film.src = film.getAttribute('data-' + which);
+      };
+      if (window.matchMedia('(min-width: 601px)').matches) {
+        film.addEventListener('error', function () { use('tall'); start(); }, { once: true });
+        use('wide');
+      } else use('tall');
+    }
+    start();
   });
 })();
