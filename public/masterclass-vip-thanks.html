@@ -94,7 +94,7 @@ h2{font-size:28px;color:var(--deep);margin-bottom:10px}
 <h2>A few quick questions</h2>
 <p>It helps me shape the afternoon for you.</p>
 <!-- MAILERLITE (29 Dec): as on /masterclass/thanks: answers go to /api/masterclass-answers (worker.js), which saves them on the
-     person's MailerLite contact (fields role, mc_excited, mc_challenge, mc_vip_question). The paid Stripe order says who it is;
+     person's MailerLite contact (fields mc_role, mc_excited, mc_challenge, mc_vip_question). The paid Stripe order says who it is;
      without it, the email from the sign-up pop-up is used (sessionStorage, never the URL), or an Email box shows. -->
 <form class="q" id="q" novalidate>
 <label id="qemail" hidden>Your email (the one you signed up with)<input type="email" name="email" autocomplete="email"></label>

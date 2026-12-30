@@ -379,12 +379,12 @@ async function vipPaid(request, env) {
 // ---------------------------------------------------------------------------------------------
 // MASTERCLASS ANSWERS (17 Dec 2026): the three questions on /masterclass/thanks, and the four on /masterclass/vip-thanks.
 // Saves the answers on the person's EXISTING MailerLite contact, only if they are in the masterclass group
-// (it never creates a contact). Fields: role (shared with /party), mc_excited, mc_challenge, and for VIPs mc_vip_question.
+// (it never creates a contact). Fields: mc_role (its own field since 30 Dec: the survey and /party use "role"), mc_excited, mc_challenge, and for VIPs mc_vip_question.
 // From vip-thanks the paid Stripe checkout says who it is, so no email is needed; if the webhook hasn't added that
 // buyer yet, they are added here first.
 const MC = {
   group: "207095068293596876",
-  fields: { role: "role", excited: "mc_excited", challenge: "mc_challenge" },
+  fields: { role: "mc_role", excited: "mc_excited", challenge: "mc_challenge" },
   vipFields: { vipq: "mc_vip_question" },
 };
 
