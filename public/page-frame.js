@@ -56,6 +56,23 @@
     var check = function () { if (started && !film.paused && !film.muted && film.volume > 0) done(); };
     film.addEventListener('playing', function () { started = true; check(); });
     film.addEventListener('volumechange', check);
+    // The page is closed or hidden while the film plays with sound: stop it. Instagram's and Facebook's own browser on the
+    // phone can keep a closed page alive, so the voice goes on. Some phones don't tell the page that it was closed, so the
+    // film also stops when the screen hasn't been drawn for a second and a half. It never starts again by itself.
+    var hush = function () { if (!film.paused && !film.muted) { film.autoplay = false; film.pause(); } };
+    document.addEventListener('visibilitychange', function () { if (document.hidden) hush(); });
+    window.addEventListener('pagehide', hush);
+    document.addEventListener('freeze', hush);
+    var drawn = 0, watch = null, frame = 0;
+    var tick = function () { drawn = Date.now(); frame = requestAnimationFrame(tick); };
+    var unwatch = function () { clearInterval(watch); watch = null; cancelAnimationFrame(frame); };
+    var rewatch = function () {
+      unwatch();
+      if (film.paused || film.muted) return;
+      tick();
+      watch = setInterval(function () { if (Date.now() - drawn > 1500) hush(); }, 500);
+    };
+    ['playing', 'volumechange', 'pause', 'ended'].forEach(function (n) { film.addEventListener(n, rewatch); });
     var form = film.getAttribute('data-pause-for') && document.querySelector(film.getAttribute('data-pause-for'));
     if (form) {
       var leave = function () { left = true; film.autoplay = false; film.pause(); waiting(false); };

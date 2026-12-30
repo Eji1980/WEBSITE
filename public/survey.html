@@ -27,9 +27,17 @@ fbq('set','autoConfig',false,window.EJI_PIXEL.id);
 <script src="/consent.js"></script>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <link href="/page-frame.css" rel="stylesheet">
-<script src="/page-frame.js" defer></script>
+<!-- ?v=: raise it when page-frame.js changes, so nobody gets an old copy from their browser -->
+<script src="/page-frame.js?v=20261230" defer></script>
 <style>
-/* The design is in /page-frame.css. Only what no other page has goes here: the big line and the survey form. */
+/* The design is in /page-frame.css. Only what no other page has goes here: the gift line, the big line and the survey form. */
+/* The gift line under the first button. --rest is higher than in page-frame.css, so the film leaves room for the line
+   and, on computers, for the credentials too (all in view at 1536 x 730). */
+.gift-line{font-size:15px;line-height:1.4;color:#e3e6f0;margin:12px 0 0}
+.hero.has-upright{--rest:448px}
+@media (min-width:601px) and (max-height:720px){.hero.has-upright{--rest:390px}}
+@media (max-width:600px){.hero.has-upright{--rest:352px}}
+
 .turn{background:var(--surface);text-align:center}
 .turn p{font-family:Fraunces,serif;font-size:clamp(25px,3.6vw,34px);line-height:1.3;color:var(--deep);margin:0;text-wrap:balance}
 
@@ -67,7 +75,7 @@ form .btn{width:100%}.btn:disabled{opacity:.6;cursor:default}
 <p class="payoff">Maybe it's your team or your business. Maybe it's leading yourself. It all counts.</p>
 <!-- Phones get the 4:5 film, tablets and computers the 16:9 one; page-frame.js loads only the one that fits -->
 <div class="video upright"><video id="film" data-film data-pause-for="#form" muted autoplay playsinline controls preload="metadata" data-tall="/survey-film.mp4" data-tall-poster="/survey-film-poster.jpg" data-wide="/survey-film-16x9.mp4" data-wide-poster="/survey-film-16x9-poster.jpg" aria-label="A short film from Eji, 39 seconds, with captions"></video><button type="button" class="sound">🔊 Tap for sound</button></div>
-<div class="under"><a class="btn" href="#form-top">Tell me in your own words</a></div>
+<div class="under"><a class="btn" href="#form-top">Tell me in your own words</a><p class="gift-line">🎁 Your gift: my tool One Thing at a Time</p></div>
 </div>
 <div class="creds"><span><b>20 years</b> of leadership</span><span><b>15–20 teams</b> built and improved</span><span><b>Founder</b> of two ventures</span><span>Completed <b>Martha Beck</b> Life Coach Training</span></div>
 </section>
