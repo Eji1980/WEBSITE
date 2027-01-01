@@ -86,6 +86,9 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .video{border-radius:12px;max-width:none}
 .creds{font-size:12.5px;line-height:1.45;padding:12px 10px;margin-top:16px;gap:3px 14px}
 }
+/* Lower screens (1 Jan): only the gaps between the lines are smaller, so the whole top is still in view with the extra text line */
+@media (min-width:601px) and (max-height:820px){.hero{padding-top:12px}.hero h1{margin-top:4px;margin-bottom:10px}.payoff-under{margin-top:11px}.under{padding-top:11px}.creds{margin-top:14px}}
+@media (max-width:600px) and (max-height:770px){.hero{padding-top:12px}.hero h1{margin-top:4px;margin-bottom:10px}.payoff-under{margin-top:10px}.under{padding-top:11px}.creds{margin-top:11px}}
 </style>
 <section class="hero" id="hero">
 <div class="bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
@@ -95,7 +98,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <!-- VIDEO (17 Dec): Eji's interview video on YouTube (unlisted, id _E2tn5TFf-I), privacy-friendly youtube-nocookie embed.
      Autoplays muted (captions are burned in), normal player controls so people can turn the sound on. Not lazy-loaded: it's in the hero. -->
 <div class="video"><iframe id="ytv" src="https://www.youtube-nocookie.com/embed/_E2tn5TFf-I?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;enablejsapi=1" title="Own Your Time. Lead with Confidence. A message from Eji" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><button type="button" class="sound" id="sound">🔊 Tap for sound</button></div>
-<p class="payoff payoff-under">A free live masterclass for founders and leaders. One afternoon with my ALIGN system. You'll leave knowing what matters most for your 2027, what's in the way, and your first step.</p>
+<p class="payoff payoff-under">A free live masterclass for founders and leaders. One afternoon with my ALIGN system. You'll leave knowing what matters most to you as a leader in 2027, what's in the way, and your first step.<br>I combine inner work with practical tools, so the change lasts.</p>
 <div class="under"><a class="btn" href="#seat" data-seat>Save my free seat</a></div>
 </div>
 <div class="creds"><span><b>20 years</b> of leadership</span><span><b>15–20 teams</b> built and improved</span><span><b>Founder</b> of two ventures</span><span>Completed <b>Martha Beck</b> Life Coach Training</span></div>
@@ -110,7 +113,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <p class="big">What would 2027 look like if everything didn't have to run through you?</p>
 <p>You've built something meaningful. People count on you, and the year ahead is full of possibility.</p>
 <p>Confident leadership isn't about having all the answers or doing it all. It begins with knowing what matters, and owning what's truly yours.</p>
-<p>In this masterclass, I'll walk you through my ALIGN system, and you'll use it on your own year, live, with other ambitious leaders.</p>
+<p>In this masterclass, I'll walk you through my ALIGN system, and you'll use it on your own leadership, live, with other ambitious leaders.</p>
 </div></section>
 
 <style>
@@ -121,7 +124,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <section class="band leave"><div class="col" style="max-width:1000px">
 <h2>You'll leave knowing</h2>
 <div class="sessions">
-<div class="session"><div class="n">1</div><h3>Your destination</h3><p>What matters most for your 2027, and how you'll notice you're getting there.</p></div>
+<div class="session"><div class="n">1</div><h3>Your destination</h3><p>What you want in your leadership and how you'll notice you're on your way.</p></div>
 <div class="session"><div class="n">2</div><h3>What's in the way</h3><p>What's truly yours to own, and what you can let go of. Plus how to question a thought that holds you back.</p></div>
 <div class="session"><div class="n">3</div><h3>Your first step</h3><p>One small step to start this week, and a simple way to make it last.</p></div>
 </div>
@@ -140,10 +143,10 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 </style>
 <section class="band ba"><div class="col" style="max-width:860px">
 <div class="cols">
-<div><h3>Before</h3><p>So much needs your attention that there's little room left for what truly deserves it. Decisions, questions and meetings keep finding their way back to you.</p></div>
-<div><h3>After</h3><p>You know what matters most, what's yours to own and what to let go of. Your week has room for your priorities, and the people around you step forward.</p></div>
+<div><h3>Before</h3><p>So much needs your attention that there's little room left for what truly deserves it. Decisions, questions and meetings keep finding their way back to you. And it's more than tasks. Some of the patterns that brought you this far may not be what takes you further.</p></div>
+<div><h3>After</h3><p>You know what matters most, what's yours to own and what to let go of. You begin to make room for your priorities, and for the people around you to step forward. And you lead with more confidence, trusting your own judgement.</p></div>
 </div>
-<p class="imagine">Imagine starting 2027 knowing exactly what matters most, and leading from that.</p>
+<p class="imagine">Imagine leading with that kind of clarity and confidence.</p>
 </div></section>
 
 <style>
@@ -157,7 +160,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <section class="band"><div class="col">
 <h2>What, when and why</h2>
 <div class="www">
-<div><h3>What</h3><p>A live, interactive masterclass. Real questions, real tools, and time to apply them to your own year.</p></div>
+<div><h3>What</h3><p>A live, interactive masterclass. A clear system, real tools, and time to apply them to your own leadership.</p></div>
 <div><h3>When</h3><p>Wednesday 27 January, 17:00 Stockholm (16:00 London · 11:00 New York · 20:00 Dubai). Live on Google Meet, about 3.5 hours, plus the VIP hour.</p></div>
 <div><h3>Why now</h3><p>January is when the year's patterns are set. What you decide in the first weeks shapes the next twelve months.</p></div>
 <div class="forcard"><h3>This is for you if</h3><ul><li>You've built something meaningful, and you want 2027 to run on clarity, not on you.</li><li>You're a leader, founder or business owner.</li><li>You want to keep growing while creating more freedom in how you spend your time.</li><li>You value your own development and enjoy learning with others.</li></ul></div>
@@ -175,8 +178,8 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <section class="band" style="background:var(--surface)"><div class="col" style="max-width:1000px">
 <h2>What we'll explore</h2><!-- themes, not a schedule: no numbers -->
 <div class="sessions">
-<div class="session"><h3>From busy to clear</h3><ul><li>Where your time really goes</li><li>What you truly want for 2027, and how you'll notice it</li><li>Why a better calendar was never the answer</li></ul></div>
-<div class="session"><h3>From carrying it to leading it</h3><ul><li>The five steps of ALIGN, and why they work when time-management tricks don't</li><li>How to question the thoughts that hold you back</li><li>How the people around you step forward when you lead differently</li></ul></div>
+<div class="session"><h3>From busy to clear</h3><ul><li>Where your time really goes</li><li>What you want in your leadership and how you'll notice you're on your way</li><li>Why a better calendar is only part of the answer</li></ul></div>
+<div class="session"><h3>From carrying it to leading it</h3><ul><li>Why carrying it all was never the answer, and the five-step ALIGN system that is</li><li>How to question the thoughts that hold you back</li><li>How the people around you step forward when you lead differently</li></ul></div>
 <div class="session"><h3>From good intentions to a new normal</h3><ul><li>Why &lsquo;there's no time for this&rsquo; is exactly where we begin</li><li>Your first step, and a simple way to make it last</li><li>How to keep going after the masterclass, if you'd like to</li></ul></div>
 </div>
 <p class="c" style="margin:28px 0 0"><a class="btn" href="#seat" data-seat>Save my free seat</a></p>
@@ -198,7 +201,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <p>Hi friend,</p>
 <p>For 20 years, I've led teams and worked alongside leaders. And again and again, I've seen capable leaders and founders so busy with what needs their attention that there's little room left for what truly deserves it. I know that from the inside too.</p>
 <p>What I've learned is this: confident leadership isn't about having all the answers or doing it all. It begins with knowing what matters.</p>
-<p>Today I help founders and leaders own their time and lead with confidence, with inner leadership work and practical tools, so the change lasts. On 27 January, I'll share my ALIGN system, and you'll put it to work on your own year.</p>
+<p>Today I help founders and leaders own their time and lead with confidence, with inner leadership work and practical tools, so the change lasts. On 27 January, I'll share my ALIGN system, and you'll put it to work on your own leadership.</p>
 <p>And if you're thinking, &lsquo;There's no time for this right now,&rsquo; that's exactly where we'll begin.</p>
 <p>I'd love to see you there.</p>
 <div class="sig">Eji</div>
@@ -221,10 +224,10 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <h2>Choose your seat</h2>
 <div class="tickets">
 <div class="ticket"><h3>Free</h3><div class="price">$0</div>
-<ul><li>The live masterclass</li><li>The questions and tools</li><li>Time to apply them to your year</li></ul>
+<ul><li>The live masterclass</li><li>The ALIGN system and tools</li><li>Time to apply them to your own leadership</li></ul>
 <a class="btn" href="#seat" data-seat>Save my free seat</a></div>
 <div class="ticket vip"><span class="badge">Recommended</span><h3>VIP</h3><div class="price">$47</div>
-<ul><li>Everything in the free seat</li><li>An extra live Q&amp;A hour with Eji, straight after</li><li>The replay</li><li>The workbook, a PDF you can fill in</li></ul>
+<ul><li>Everything in the free seat</li><li>The VIP hour with Eji, straight after: bring your own situation and get personal answers</li><li>The replay, to come back to whenever you need it</li><li>The ALIGN workbook: every step and tool from the day, ready to use on your own leadership</li></ul>
 <!-- Opens the same pop-up as every other button: sign-up first, then the VIP upgrade page (/masterclass/vip) -->
 <a class="btn" href="#seat" data-seat>Get the VIP seat</a></div>
 </div>
@@ -239,9 +242,9 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 <h2>Questions</h2>
 <details><summary>Is it really free?</summary><p>Yes. The VIP seat is an optional upgrade.</p></details>
 <details><summary>Will there be a replay?</summary><p>The replay is part of the VIP seat. Come live if you can: that's where the change happens.</p></details>
-<details><summary>Is this for me if I don't lead a big team?</summary><p>Yes. Leading yourself is where it starts.</p></details>
+<details><summary>Is this for me if I don't have a team?</summary><p>Yes. Leading yourself is where it starts. And every leader leads others: colleagues, clients or partners.</p></details>
 <details><summary>Will you sell something?</summary><p>At the end I'll share how you can keep working with me, for those who want to. No pressure, and the masterclass is complete on its own.</p></details>
-<details><summary>What do I need?</summary><p>A notebook, your 2027 in mind, and something warm to drink.</p></details>
+<details><summary>What do I need?</summary><p>A notebook, your own leadership in mind, and something warm to drink.</p></details>
 </div></section>
 
 <style>
@@ -251,7 +254,7 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .contact{margin:44px auto 0;font-size:15px;color:var(--muted);line-height:1.7}.contact a{color:var(--clay)}
 .close .contact .ees-social a{color:var(--deep)}
 </style>
-<section class="close" id="close"><h2>Imagine walking into 2027 with a clear picture of what matters, and the confidence to lead from it.</h2><a class="btn" href="#seat" data-seat>Save my free seat</a>
+<section class="close" id="close"><h2>Imagine starting the year with a clear picture of what matters, and the confidence to lead from it.</h2><a class="btn" href="#seat" data-seat>Save my free seat</a>
 <p class="contact">Questions, or curious about working with me 1:1?<br>Write to me at <a href="mailto:eji@ejiezestenlund.com">eji@ejiezestenlund.com</a></p>
 <p class="foot"><a href="/privacy">Privacy</a></p></section>
 
