@@ -44,6 +44,12 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;text-wrap:balance;ma
 .offer .help{font-size:14px;line-height:1.5;color:var(--muted);max-width:440px;margin:12px auto 0;text-wrap:balance}
 .nothanks{display:inline-block;margin-top:18px;font-size:15px;color:var(--muted)}
 .foot{text-align:center;font-size:13px;margin:40px 0 0}.foot a{color:var(--muted)}
+/* Lower computer screens (1 Jan): less space above the button, only as much as it takes to show all of it (--t is 0 from 794px high) */
+@media (min-width:1100px) and (max-height:793px){
+.hero{--t:clamp(0px,794px - 100vh,76px);padding-top:calc(clamp(34px,5vw,56px) - var(--t)*.27);padding-bottom:calc(clamp(36px,5vw,56px) - var(--t)*.27)}
+.offer{--t:clamp(0px,794px - 100vh,76px);padding-top:calc(clamp(36px,5vw,60px) - var(--t)*.26)}
+.card{margin-bottom:calc(24px - var(--t)*.1)}.why{margin-bottom:calc(28px - var(--t)*.1)!important}
+}
 @media(max-width:600px){.eyebrow{font-size:11px}.hero h1{font-size:32px}
 /* The whole "Upgrade to VIP" button in view at 390 x 660: less space, and "VIPs come ready..." below the button and the link */
 .hero{padding:22px 0 24px}.hero h1{margin-top:10px}
@@ -66,8 +72,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;text-wrap:balance;ma
 
 <section class="offer"><div class="col">
 <div class="card">
-<ul class="checks"><li><span><b>VIP Q&amp;A hour:</b> your questions answered first, personally. Your leadership, your business, your situation.</span></li><li><span><b>The replay:</b> keep it, and come back whenever you need it</span></li><li><span><b>The workbook:</b> every step and tool from the day, ready to use on your own leadership.</span></li></ul></div>
-<p class="why">VIPs come ready, get their own questions answered, and leave with a plan for their situation, not just good notes.</p>
+<ul class="checks"><li><span><b>An extra hour with Eji:</b> more time for your questions, your leadership and your situation.</span></li><li><span><b>The replay:</b> keep it, and come back whenever you need it</span></li><li><span><b>The workbook:</b> every step and tool from the day, ready to use on your own leadership.</span></li></ul></div>
+<p class="why">VIPs come ready, get an extra hour for their own questions, and leave with a plan for their situation, not just good notes.</p>
 <div class="cta">
 <!-- STRIPE: Eji's $47 masterclass VIP payment link (product prod_VpIPn8VCmyM5pe, price price_1Undp5DXVqmk2QgCamVWhTNT).
      After payment Stripe sends buyers to https://ejiezestenlund.com/masterclass/vip-thanks (set on the payment link). -->
