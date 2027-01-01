@@ -65,10 +65,9 @@ h2{font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--deep);text-align:c
 .video{position:relative;aspect-ratio:16/9;width:100%;max-width:clamp(320px,calc((100vh - 386px)*1.7778),720px);margin:0 auto;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#2c3a6e,#0b1433);box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .payoff-under{margin:16px auto 0}
-/* "Tap for sound" (17 Dec): phones and tablets only, where YouTube hides the unmute button. Desktop keeps YouTube's own controls. */
-.sound{display:none;position:absolute;left:10px;top:10px;z-index:2;align-items:center;gap:5px;min-height:32px;padding:7px 12px;border:0;border-radius:999px;background:var(--clay);color:#fff;font:600 13px/1 Inter,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer}
+/* "Tap for sound" (17 Dec): on phones, tablets and computers (computers since 1 Jan). */
+.sound{display:inline-flex;position:absolute;left:10px;top:10px;z-index:2;align-items:center;gap:5px;min-height:32px;padding:7px 12px;border:0;border-radius:999px;background:var(--clay);color:#fff;font:600 13px/1 Inter,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer}
 .sound:hover{background:var(--warm)}.sound:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
-@media (hover:none) and (pointer:coarse){.sound{display:inline-flex}}
 .creds{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding:16px;margin-top:18px;background:rgba(11,20,51,.85);color:#c9cde0;font-size:15px}
 .creds b{color:#fff;font-weight:600}
 .under{padding:16px 0 0}
@@ -319,6 +318,15 @@ const yt=el('ytv'),snd=el('sound');
 const cmd=(func,args=[])=>yt.contentWindow&&yt.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*');
 // "Tap for sound": unmute the hero video, restart it from the beginning, then hide the button.
 snd.addEventListener('click',()=>{cmd('unMute');cmd('setVolume',[100]);cmd('seekTo',[0,true]);cmd('playVideo');snd.remove();});
+// Sound turned on with YouTube's own controls instead: the button isn't needed any more. Only after the player has said that it was muted.
+let wasMuted=false;
+yt.addEventListener('load',()=>yt.contentWindow.postMessage(JSON.stringify({event:'listening',id:'ytv'}),'*'));
+addEventListener('message',e=>{
+  if(e.source!==yt.contentWindow||e.origin!=='https://www.youtube-nocookie.com')return;
+  let i;try{i=JSON.parse(e.data).info;}catch(_){return;}
+  if(!i||typeof i.muted!=='boolean')return;
+  if(i.muted)wasMuted=true;else if(wasMuted)snd.remove();
+});
 // The page is closed or hidden: stop the film. Instagram's own browser can keep a closed page alive, so the voice goes on.
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cmd('pauseVideo');});
 addEventListener('pagehide',()=>cmd('pauseVideo'));
